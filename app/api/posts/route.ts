@@ -1,7 +1,6 @@
-import { NextResponse } from "next/server";
+"use client"; // if using Next.js 13 app directory
 
-const API_URL =
-  process.env.API_URL || "https://news.nepalvoices.com/news/graphql";
+import { useEffect, useState } from "react";
 
 interface Post {
   id: string;
@@ -14,73 +13,40 @@ interface Post {
   content: string | null;
 }
 
-interface PostsResponse {
-  data: {
-    posts: {
-      edges: Array<{
-        node: Post;
-      }>;
-    };
-  };
-}
+export default function PostsList() {
+  const [posts, setPosts] = useState<Post[]>([]);
 
-export async function GET() {
-  const query = `
-    query GetPosts {
-      posts(first: 10) {
-        edges {
-          node {
-            id
-            uri
-            title
-            slug
-            status
-            link
-            date
-            content
-          }
-        }
+  useEffect(() => {
+    async function fetchPosts() {
+      try {
+        const res = await fetch("/api/posts"); // your API route
+        const data: Post[] = await res.json();
+        setPosts(data);
+      } catch (err) {
+        console.error("Failed to fetch posts:", err);
       }
     }
-  `;
 
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({ query }),
-      cache: "no-store",
-    });
+    fetchPosts();
+  }, []);
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`GraphQL Error Response: ${errorText}`);
-      return NextResponse.json(
-        { error: "Failed to fetch posts" },
-        { status: response.status },
-      );
-    }
-
-    const json: PostsResponse = await response.json();
-
-    if (!json.data || !json.data.posts) {
-      console.error("Invalid response structure:", json);
-      return NextResponse.json(
-        { error: "Invalid response structure" },
-        { status: 500 },
-      );
-    }
-
-    const posts = json.data.posts.edges.map((edge) => edge.node);
-    return NextResponse.json(posts);
-  } catch (error) {
-    console.error("Error fetching posts:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
-  }
+  return (
+    <div>
+      {posts.map((post) => (
+        <div key={post.id} style={{ marginBottom: "2rem" }}>
+          {/* Make the title a hyperlink */}
+          <h2>
+            <a href={post.link} target="_blank" rel="noopener noreferrer">
+              {post.title}
+            </a>
+          </h2>
+          <p>{post.content?.substring(0, 150)}...</p>
+          {/* Optional read more link */}
+          <a href={post.link} target="_blank" rel="noopener noreferrer">
+            Read More
+          </a>
+        </div>
+      ))}
+    </div>
+  );
 }
