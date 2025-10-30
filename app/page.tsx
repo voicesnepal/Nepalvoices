@@ -105,59 +105,66 @@ export default function Home() {
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => (
                 <article
-                  key={post.id}
-                  className="group relative flex flex-col rounded-lg border border-zinc-200 bg-white p-6 shadow-sm transition-all hover:shadow-md"
-                >
-                  <div className="flex-1">
-                    <h2 className="text-xl font-semibold text-zinc-900 line-clamp-2 mb-3">
-                      {post.title || post.slug}
-                    </h2>
+  key={post.id}
+  className="group relative flex flex-col rounded-lg border border-zinc-200 bg-white p-6 shadow-sm transition-all hover:shadow-md"
+>
+  <div className="flex-1">
+    <h2 className="text-xl font-semibold text-zinc-900 line-clamp-2 mb-3">
+      <a
+        href={"https://news.nepalvoices.com/news" + post.uri}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hover:underline"
+      >
+        {post.title || post.slug}
+      </a>
+    </h2>
 
-                    <time
-                      dateTime={post.date}
-                      className="text-sm text-zinc-500"
-                    >
-                      {new Date(post.date).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </time>
+    <time
+      dateTime={post.date}
+      className="text-sm text-zinc-500"
+    >
+      {new Date(post.date).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })}
+    </time>
 
-                    {post.content && (
-                      <div
-                        className="mt-4 text-zinc-600 line-clamp-3 text-sm"
-                        dangerouslySetInnerHTML={{
-                          __html: post.content.substring(0, 200) + "...",
-                        }}
-                      />
-                    )}
-                  </div>
+    {post.content && (
+      <div
+        className="mt-4 text-zinc-600 line-clamp-3 text-sm"
+        dangerouslySetInnerHTML={{
+          __html: post.content.substring(0, 200) + "...",
+        }}
+      />
+    )}
+  </div>
 
-                  <div className="mt-4 pt-4 border-t border-zinc-200">
-                    <a
-                      href={"https://news.nepalvoices.com/news" + post.uri}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700"
-                    >
-                      Read more
-                      <svg
-                        className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 5l7 7-7 7"
-                        />
-                      </svg>
-                    </a>
-                  </div>
-                </article>
+  <div className="mt-4 pt-4 border-t border-zinc-200">
+    <a
+      href={"https://news.nepalvoices.com/news" + post.uri}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700"
+    >
+      Read more
+      <svg
+        className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M9 5l7 7-7 7"
+        />
+      </svg>
+    </a>
+  </div>
+</article>
               ))}
             </div>
           )}
