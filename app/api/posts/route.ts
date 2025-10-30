@@ -15,9 +15,13 @@ export default function PostsList() {
 
   useEffect(() => {
     async function fetchPosts() {
-      const res = await fetch("/api/posts");
-      const data: Post[] = await res.json();
-      setPosts(data);
+      try {
+        const res = await fetch("/api/posts");
+        const data: Post[] = await res.json();
+        setPosts(data);
+      } catch (err) {
+        console.error("Failed to fetch posts:", err);
+      }
     }
 
     fetchPosts();
