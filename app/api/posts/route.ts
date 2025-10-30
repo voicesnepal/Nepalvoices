@@ -1,47 +1,86 @@
-"use client";
+import { NextResponse } from "next/server";
 
-import { useEffect, useState } from "react";
+const API_URL =
+  process.env.API_URL || "https://news.nepalvoices.com/news/graphql";
 
 interface Post {
   id: string;
+  uri: string;
   title: string | null;
+  slug: string;
+  status: string;
   link: string;
-  content: string | null;
   date: string;
+  content: string | null;
 }
 
-export default function PostsList() {
-  const [posts, setPosts] = useState<Post[]>([]);
+interface PostsResponse {
+  data: {
+    posts: {
+      edges: Array<{
+        node: Post;
+      }>;
+    };
+  };
+}
 
-  useEffect(() => {
-    async function fetchPosts() {
-      try {
-        const res = await fetch("/api/posts");
-        const data: Post[] = await res.json();
-        setPosts(data);
-      } catch (err) {
-        console.error("Failed to fetch posts:", err);
+export async function GET() {
+  const query = `
+    query GetPosts {
+      posts(first: 10) {
+        edges {
+          node {
+            id
+            uri
+            title
+            slug
+            status
+            link
+            date
+            content
+          }
+        }
       }
     }
+  `;
 
-    fetchPosts();
-  }, []);
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ query }),
+      cache: "no-store",
+    });
 
-  return (
-    <div>
-      {posts.map((post) => (
-        <div key={post.id} style={{ marginBottom: "2rem" }}>
-          <h2>
-            <a href={post.link} target="_blank" rel="noopener noreferrer">
-              {post.title}
-            </a>
-          </h2>
-          <p>{post.content?.substring(0, 150)}...</p>
-          <a href={post.link} target="_blank" rel="noopener noreferrer">
-            Read More
-          </a>
-        </div>
-      ))}
-    </div>
-  );
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`GraphQL Error Response: ${errorText}`);
+      return NextResponse.json(
+        { error: "Failed to fetch posts" },
+        { status: response.status },
+      );
+    }
+
+    const json: PostsResponse = await response.json();
+
+    if (!json.data || !json.data.posts) {
+      console.error("Invalid response structure:", json);
+      return NextResponse.json(
+        { error: "Invalid response structure" },
+        { status: 500 },
+      );
+    }
+
+    const posts = json.data.posts.edges.map((edge) => edge.node);
+    return NextResponse.json(posts);
+  } catch (error) {
+    console.error("Error fetching posts:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
+  }
 }
