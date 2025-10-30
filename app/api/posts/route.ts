@@ -32,12 +32,12 @@ export async function GET() {
           node {
             id
             uri
-            title(format: RAW)
+            title
             slug
             status
             link
             date
-            content(format: RAW)
+            content
           }
         }
       }
