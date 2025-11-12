@@ -25,24 +25,42 @@ interface Post {
   content: string | null;
 }
 
-// Server component - fetch data on server
+// Server component - fetch data on server with better error handling
 async function getPosts(page: number = 1): Promise<Post[]> {
   try {
+    console.log('Fetching posts from API...');
+    
+    // Use relative URL for API route
     const baseUrl = process.env.NODE_ENV === 'production' 
-      ? process.env.NEXT_PUBLIC_SITE_URL || 'https://www.nepalvoices.com/'
+      ? process.env.NEXT_PUBLIC_SITE_URL || 'https://www.nepalvoices.com'
       : 'http://localhost:3000';
     
-    const res = await fetch(`${baseUrl}/api/posts?page=${page}`, {
+    const apiUrl = `${baseUrl}/api/posts?page=${page}`;
+    console.log('API URL:', apiUrl);
+    
+    const res = await fetch(apiUrl, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
       next: { revalidate: 60 }
     });
     
     if (!res.ok) {
-      console.error(`Failed to fetch posts: ${res.status} ${res.statusText}`);
+      console.error(`API response not OK: ${res.status} ${res.statusText}`);
+      // Return empty array instead of throwing
       return [];
     }
     
     const posts = await res.json();
-    console.log(`Fetched ${posts.length} posts`); // Debug log
+    console.log(`Successfully fetched ${posts.length} posts`);
+    
+    // Validate posts structure
+    if (!Array.isArray(posts)) {
+      console.error('Posts is not an array:', posts);
+      return [];
+    }
+    
     return posts;
   } catch (error) {
     console.error("Error fetching posts:", error);
@@ -68,26 +86,22 @@ function getGradient(index: number) {
 
 function getCleanContent(content: string | null) {
   if (!content) return "No preview available.";
-  return content.replace(/<[^>]*>/g, '').substring(0, 150) + '...';
+  // Remove HTML tags and limit length
+  const cleanText = content.replace(/<[^>]*>/g, '').replace(/\[[^\]]*\]/g, '');
+  return cleanText.substring(0, 150) + (cleanText.length > 150 ? '...' : '');
 }
 
-// UPDATED FUNCTION: Directly opens WordPress posts in same tab
+// Directly opens WordPress posts in same tab
 function getPostUrl(post: Post): string {
-  // Use the WordPress post link directly - this opens the actual WordPress post
   if (post.link) return post.link;
-  
-  // Fallback: Construct URL from slug/URI
   if (post.uri) {
-    // Remove leading slash if present and ensure proper URL
     const cleanUri = post.uri.startsWith('/') ? post.uri.substring(1) : post.uri;
     return `https://news.nepalvoices.com/${cleanUri}`;
   }
-  
-  // Final fallback using slug
   return `https://news.nepalvoices.com/${post.slug}`;
 }
 
-// NEW FUNCTION: Get WordPress category URLs
+// Get WordPress category URLs
 function getCategoryUrl(categorySlug: string): string {
   const categoryUrls: { [key: string]: string } = {
     "राजनीति": "https://news.nepalvoices.com/category/politics",
@@ -103,27 +117,73 @@ function getCategoryUrl(categorySlug: string): string {
   return categoryUrls[categorySlug] || `https://news.nepalvoices.com/category/${categorySlug.toLowerCase()}`;
 }
 
-export default async function HomePage() {
-  // Fetch initial posts on server
-  const initialPosts = await getPosts(1);
+// Fallback posts in case API fails
+const fallbackPosts: Post[] = [
+  {
+    id: "1",
+    uri: "welcome-to-nepal-voices",
+    title: "Welcome to Nepal Voices",
+    slug: "welcome-to-nepal-voices",
+    status: "publish",
+    link: "https://news.nepalvoices.com/welcome-to-nepal-voices",
+    date: new Date().toISOString(),
+    content: "Welcome to Nepal Voices - your trusted source for news from the Himalayas. We bring you the latest updates, stories, and insights from Nepal and beyond."
+  },
+  {
+    id: "2",
+    uri: "exploring-himalayan-culture",
+    title: "Exploring the Rich Culture of the Himalayas",
+    slug: "exploring-himalayan-culture",
+    status: "publish",
+    link: "https://news.nepalvoices.com/exploring-himalayan-culture",
+    date: new Date().toISOString(),
+    content: "Discover the diverse and vibrant cultures that thrive in the Himalayan region, from ancient traditions to modern innovations."
+  },
+  {
+    id: "3",
+    uri: "nepal-economic-growth",
+    title: "Nepal's Economic Growth and Development",
+    slug: "nepal-economic-growth",
+    status: "publish",
+    link: "https://news.nepalvoices.com/nepal-economic-growth",
+    date: new Date().toISOString(),
+    content: "Latest updates on Nepal's economic progress, infrastructure development, and opportunities for investment and growth."
+  }
+];
 
-  // Debug: Log what we received
-  console.log('Initial posts received:', initialPosts.length);
-  if (initialPosts.length > 0) {
-    console.log('First post sample:', {
-      id: initialPosts[0].id,
-      title: initialPosts[0].title,
-      uri: initialPosts[0].uri,
-      link: initialPosts[0].link
-    });
+export default async function HomePage() {
+  let initialPosts: Post[] = [];
+  
+  try {
+    // Fetch initial posts on server
+    initialPosts = await getPosts(1);
+    
+    // If no posts from API, use fallback
+    if (initialPosts.length === 0) {
+      console.log('Using fallback posts');
+      initialPosts = fallbackPosts;
+    }
+
+    console.log('Posts to display:', initialPosts.length);
+    if (initialPosts.length > 0) {
+      console.log('Sample post:', {
+        id: initialPosts[0].id,
+        title: initialPosts[0].title,
+        uri: initialPosts[0].uri,
+        link: initialPosts[0].link
+      });
+    }
+  } catch (error) {
+    console.error('Error in HomePage:', error);
+    initialPosts = fallbackPosts;
   }
 
-  // Get the first 3 posts for rotating breaking news
+  // Get posts for different sections
   const breakingNewsPosts = initialPosts.slice(0, 3);
   const featuredPosts = initialPosts.slice(0, 3);
   const latestPosts = initialPosts.slice(3);
 
-  // UPDATED: Nepali categories with WordPress links
+  // Nepali categories with WordPress links
   const categories = [
     "राजनीति",
     "समाज", 
@@ -199,7 +259,6 @@ export default async function HomePage() {
                   month: 'long', 
                   day: 'numeric' 
                 })}</span>
-                {/* REMOVED: Today's Paper */}
               </div>
               <div className="flex items-center space-x-4">
                 <button className="text-blue-200 hover:text-red-300 transition-colors">Subscribe</button>
@@ -236,7 +295,7 @@ export default async function HomePage() {
               </p>
             </header>
 
-            {/* UPDATED: Main Navigation with Nepali categories */}
+            {/* Main Navigation with Nepali categories */}
             <nav className="border-t border-b border-orange-800 bg-gradient-to-r from-blue-900/20 to-red-900/20 backdrop-blur-sm">
               <div className="flex justify-center py-3">
                 <div className="flex flex-wrap justify-center gap-4 md:gap-6 text-sm font-medium max-w-6xl mx-auto px-4">
@@ -257,7 +316,7 @@ export default async function HomePage() {
 
         {/* Main Content */}
         <div className="max-w-7xl mx-auto px-4 py-8">
-          {/* Debug Info - Remove in production */}
+          {/* Debug Info */}
           {initialPosts.length === 0 && (
             <div className="bg-yellow-900/50 border border-yellow-600 rounded-lg p-4 mb-6">
               <p className="text-yellow-200 text-center">
@@ -268,7 +327,7 @@ export default async function HomePage() {
 
           {/* Client-side interactive content */}
           <div id="news-container">
-            {/* Breaking News Banner - Client Component with rotation */}
+            {/* Breaking News Banner */}
             {breakingNewsPosts.length > 0 && (
               <BreakingNewsBanner posts={breakingNewsPosts} />
             )}
@@ -278,7 +337,6 @@ export default async function HomePage() {
               <section className="mb-12">
                 <div className="flex items-center mb-6">
                   <div className="w-1 h-8 bg-blue-300 mr-3 rounded-full shadow"></div>
-                  {/* UPDATED: Both Nepali and English for Featured Stories */}
                   <h2 className={`${playfair.className} text-3xl font-bold text-blue-100 bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm`}>
                     Featured Stories / विशेष समाचार
                   </h2>
@@ -300,13 +358,12 @@ export default async function HomePage() {
                       
                       {/* Article Content */}
                       <div className="p-5">
-                        {/* UPDATED: Link opens WordPress post in same tab */}
                         <h3 className={`${playfair.className} text-xl font-bold mb-3 line-clamp-2 text-blue-100`}>
                           <a
                             href={getPostUrl(post)}
                             className="hover:text-red-300 transition-colors duration-300 block"
                           >
-                            {post.title || post.slug}
+                            {post.title || "Untitled Post"}
                           </a>
                         </h3>
                         
@@ -318,13 +375,11 @@ export default async function HomePage() {
                           })}
                         </time>
 
-                        {/* Hover Preview - Smooth Netflix Style */}
                         <div className="hover-content">
                           <p className="text-sm text-blue-300 leading-relaxed mb-4">
                             {getCleanContent(post.content)}
                           </p>
                           <div className="flex items-center justify-between">
-                            {/* UPDATED: Button opens WordPress post in same tab */}
                             <a
                               href={getPostUrl(post)}
                               className="read-more-btn bg-gradient-to-r from-blue-700 to-red-500 hover:from-blue-600 hover:to-red-400 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-300 font-semibold"
@@ -334,8 +389,6 @@ export default async function HomePage() {
                             <span className="text-xs text-blue-400">5 min read</span>
                           </div>
                         </div>
-
-                        {/* REMOVED: Static Read More section */}
                       </div>
                     </div>
                   ))}
@@ -352,7 +405,6 @@ export default async function HomePage() {
               <section className="mb-12">
                 <div className="flex items-center mb-6">
                   <div className="w-1 h-8 bg-red-400 mr-3 rounded-full shadow"></div>
-                  {/* UPDATED: Both Nepali and English for Latest Stories */}
                   <h2 className={`${playfair.className} text-3xl font-bold text-blue-100 bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm`}>
                     Latest Stories / नयाँ समाचार
                   </h2>
@@ -375,13 +427,12 @@ export default async function HomePage() {
                       
                       {/* Article Content */}
                       <div className="p-4">
-                        {/* UPDATED: Link opens WordPress post in same tab */}
                         <h3 className={`${playfair.className} text-lg font-bold mb-2 line-clamp-3 text-blue-100`}>
                           <a
                             href={getPostUrl(post)}
                             className="hover:text-red-300 transition-colors duration-300 block"
                           >
-                            {post.title || post.slug}
+                            {post.title || "Untitled Post"}
                           </a>
                         </h3>
                         
@@ -393,12 +444,10 @@ export default async function HomePage() {
                           })}
                         </time>
 
-                        {/* Hover Preview - Smooth Netflix Style */}
                         <div className="hover-content compact">
                           <p className="text-xs text-blue-300 leading-relaxed mb-3">
                             {getCleanContent(post.content)}
                           </p>
-                          {/* UPDATED: Button opens WordPress post in same tab */}
                           <a
                             href={getPostUrl(post)}
                             className="read-more-btn compact-btn bg-gradient-to-r from-blue-700 to-orange-400 hover:from-blue-600 hover:to-orange-300 text-white px-3 py-2 rounded-lg text-xs shadow-lg transition-all duration-300 font-semibold w-full text-center block"
@@ -406,8 +455,6 @@ export default async function HomePage() {
                             Read Story
                           </a>
                         </div>
-
-                        {/* REMOVED: Static Read More section */}
                       </div>
 
                       {/* Smooth Hover Overlay Effect */}
@@ -439,7 +486,6 @@ export default async function HomePage() {
 
             {/* Call to Action Section */}
             <div className="mb-12 bg-gradient-to-r from-blue-800 via-red-600 to-orange-500 rounded-2xl p-8 text-white text-center backdrop-blur-sm shadow-2xl relative overflow-hidden">
-              {/* Decorative elements */}
               <div className="absolute top-4 left-4 text-2xl opacity-30">🇳🇵</div>
               <div className="absolute bottom-4 right-4 text-2xl opacity-30">🏔️</div>
               
@@ -462,21 +508,10 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
-
-            {/* Loading area for infinite scroll */}
-            <div id="loader-area" className="text-center py-12 border-t border-blue-800 hidden">
-              <div className="inline-flex items-center bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm">
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-r-transparent mr-3"></div>
-                <span className="text-sm text-blue-300">Loading more stories from Nepal...</span>
-              </div>
-            </div>
-
-            {/* Intersection observer target */}
-            <div id="scroll-loader" className="h-1"></div>
           </div>
         </div>
 
-        {/* Footer in English */}
+        {/* Footer */}
         <footer className="bg-gradient-to-r from-blue-800 via-blue-700 to-red-700 text-white border-t-4 border-orange-500 backdrop-blur-md shadow-2xl">
           <div className="max-w-7xl mx-auto px-4 py-12">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
