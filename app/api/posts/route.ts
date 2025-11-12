@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-const API_URL =
-  process.env.API_URL || "https://news.nepalvoices.com/news/graphql";
+const API_URL = process.env.API_URL || "https://news.nepalvoices.com/news/graphql";
 
 interface Post {
   id: string;
@@ -49,10 +48,10 @@ export async function GET() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Accept: "application/json",
+        "Accept": "application/json",
       },
       body: JSON.stringify({ query }),
-      cache: "no-store",
+      next: { revalidate: 60 } // Cache for 60 seconds
     });
 
     if (!response.ok) {
