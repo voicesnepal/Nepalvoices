@@ -17,17 +17,24 @@ interface Post {
 export default function BreakingNewsBanner({ posts }: { posts: Post[] }) {
   const [currentIndex, setCurrentIndex] = React.useState(0);
   const [progress, setProgress] = React.useState(0);
+  const [isPaused, setIsPaused] = React.useState(false);
 
+  // Auto-rotation effect
   React.useEffect(() => {
+    if (isPaused || posts.length <= 1) return;
+
     const interval = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % posts.length);
       setProgress(0);
-    }, 3000);
+    }, 5000); // Increased to 5 seconds for better readability
 
     return () => clearInterval(interval);
-  }, [posts.length]);
+  }, [posts.length, isPaused]);
 
+  // Progress bar animation
   React.useEffect(() => {
+    if (isPaused || posts.length <= 1) return;
+
     setProgress(0);
     const progressInterval = setInterval(() => {
       setProgress((prev) => {
@@ -35,43 +42,60 @@ export default function BreakingNewsBanner({ posts }: { posts: Post[] }) {
           clearInterval(progressInterval);
           return 100;
         }
-        return prev + 3.33;
+        return prev + 1; // Slower progress for 5-second cycle
       });
-    }, 100);
+    }, 50);
 
     return () => clearInterval(progressInterval);
-  }, [currentIndex]);
+  }, [currentIndex, isPaused, posts.length]);
 
   const currentPost = posts[currentIndex];
 
-  if (!currentPost) return null;
+  if (!currentPost || posts.length === 0) return null;
+
+  // Function to get post URL
+  const getPostUrl = (post: Post) => {
+    if (post.link) return post.link;
+    if (post.uri) {
+      const cleanUri = post.uri.startsWith('/') ? post.uri.substring(1) : post.uri;
+      return `https://news.nepalvoices.com/${cleanUri}`;
+    }
+    return `https://news.nepalvoices.com/${post.slug}`;
+  };
 
   return (
-    <div className="mb-8 bg-gradient-to-r from-red-600 via-orange-500 to-red-700 text-white p-4 rounded-lg shadow-xl backdrop-blur-sm border-l-4 border-yellow-400 relative overflow-hidden">
+    <div 
+      className="mb-8 bg-gradient-to-r from-red-600 via-orange-500 to-red-700 text-white p-4 rounded-lg shadow-xl backdrop-blur-sm border-l-4 border-yellow-400 relative overflow-hidden"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
       {/* Animated background effect */}
-      <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent animate-pulse"></div>
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse"></div>
+      
+      {/* Nepal flag inspired decorative elements */}
+      <div className="absolute top-0 left-0 w-8 h-8 bg-blue-500 rounded-br-full opacity-20"></div>
+      <div className="absolute bottom-0 right-0 w-8 h-8 bg-blue-500 rounded-tl-full opacity-20"></div>
       
       <div className="flex items-center justify-between relative z-10">
-        <div className="flex items-center space-x-3">
-          <span className="bg-yellow-400 text-red-800 px-3 py-1 rounded-full text-sm font-bold shadow-lg">
+        <div className="flex items-center space-x-3 flex-1 min-w-0">
+          <span className="bg-yellow-400 text-red-800 px-3 py-1 rounded-full text-sm font-bold shadow-lg border-2 border-yellow-300 flex-shrink-0">
             🇳🇵 BREAKING
           </span>
-          <div className="breaking-news-container relative h-6 overflow-hidden min-w-0 flex-1">
+          <div className="breaking-news-container min-w-0 flex-1">
             <a
-              href={`https://news.nepalvoices.com/news${currentPost.uri}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-semibold hover:text-yellow-200 transition-colors duration-300 cursor-pointer block truncate"
+              href={getPostUrl(currentPost)}
+              className="text-sm font-semibold hover:text-yellow-200 transition-colors duration-300 cursor-pointer block truncate leading-tight"
+              title={currentPost.title || currentPost.slug}
             >
               {currentPost.title || currentPost.slug}
             </a>
           </div>
         </div>
-        <div className="flex items-center space-x-2 shrink-0">
-          <span className="text-yellow-300 text-xs font-medium bg-black/40 px-2 py-1 rounded border border-yellow-400/50">
+        <div className="flex items-center space-x-2 shrink-0 ml-3">
+          <span className="text-yellow-300 text-xs font-medium bg-black/40 px-2 py-1 rounded border border-yellow-400/50 animate-pulse">
             LIVE
           </span>
-          <span className="text-blue-200 text-xs">
+          <span className="text-blue-200 text-xs bg-black/30 px-2 py-1 rounded border border-blue-300/30">
             {new Date().toLocaleTimeString('en-US', { 
               hour: '2-digit', 
               minute: '2-digit',
@@ -82,28 +106,75 @@ export default function BreakingNewsBanner({ posts }: { posts: Post[] }) {
       </div>
       
       {/* Progress bar for rotation */}
-      <div className="mt-2 w-full bg-white/20 rounded-full h-1">
-        <div 
-          className="bg-yellow-400 h-1 rounded-full transition-all duration-100 ease-linear"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-
-      {/* Navigation dots */}
-      <div className="flex justify-center space-x-1 mt-2">
-        {posts.map((_, index) => (
-          <button
-            key={index}
-            className={`w-2 h-2 rounded-full transition-colors ${
-              index === currentIndex ? 'bg-yellow-400' : 'bg-white/30 hover:bg-yellow-400'
-            }`}
-            onClick={() => {
-              setCurrentIndex(index);
-              setProgress(0);
-            }}
+      {posts.length > 1 && (
+        <div className="mt-3 w-full bg-white/20 rounded-full h-1.5">
+          <div 
+            className="bg-yellow-400 h-1.5 rounded-full transition-all duration-100 ease-linear shadow-lg"
+            style={{ width: `${progress}%` }}
           />
-        ))}
-      </div>
+        </div>
+      )}
+
+      {/* Navigation and controls */}
+      {posts.length > 1 && (
+        <div className="flex justify-between items-center mt-2">
+          {/* Navigation dots */}
+          <div className="flex space-x-1.5">
+            {posts.map((_, index) => (
+              <button
+                key={index}
+                className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+                  index === currentIndex 
+                    ? 'bg-yellow-400 scale-125 shadow-lg' 
+                    : 'bg-white/40 hover:bg-yellow-300 hover:scale-110'
+                }`}
+                onClick={() => {
+                  setCurrentIndex(index);
+                  setProgress(0);
+                }}
+                aria-label={`Go to news item ${index + 1}`}
+              />
+            ))}
+          </div>
+
+          {/* Manual controls */}
+          <div className="flex space-x-2">
+            <button
+              onClick={() => {
+                setCurrentIndex((prev) => (prev - 1 + posts.length) % posts.length);
+                setProgress(0);
+              }}
+              className="text-white/80 hover:text-yellow-300 transition-colors p-1"
+              aria-label="Previous news"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              onClick={() => {
+                setCurrentIndex((prev) => (prev + 1) % posts.length);
+                setProgress(0);
+              }}
+              className="text-white/80 hover:text-yellow-300 transition-colors p-1"
+              aria-label="Next news"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Counter */}
+      {posts.length > 1 && (
+        <div className="text-center mt-1">
+          <span className="text-white/70 text-xs">
+            {currentIndex + 1} / {posts.length}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
