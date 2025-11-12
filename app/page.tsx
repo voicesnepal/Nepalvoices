@@ -13,7 +13,7 @@ const inter = Inter({
   weight: ["300", "400", "500", "600", "700"] 
 });
 
-// Post interface
+// Updated Post interface to include featuredImage
 interface Post {
   id: string;
   uri: string | null;
@@ -23,14 +23,15 @@ interface Post {
   link: string;
   date: string;
   content: string | null;
+  featuredImage?: string | null;
+  excerpt?: string | null;
 }
 
-// Server component - fetch data on server with better error handling
+// Server component - fetch data on server
 async function getPosts(page: number = 1): Promise<Post[]> {
   try {
     console.log('Fetching posts from API...');
     
-    // Use relative URL for API route
     const baseUrl = process.env.NODE_ENV === 'production' 
       ? process.env.NEXT_PUBLIC_SITE_URL || 'https://www.nepalvoices.com'
       : 'http://localhost:3000';
@@ -48,14 +49,17 @@ async function getPosts(page: number = 1): Promise<Post[]> {
     
     if (!res.ok) {
       console.error(`API response not OK: ${res.status} ${res.statusText}`);
-      // Return empty array instead of throwing
       return [];
     }
     
     const posts = await res.json();
     console.log(`Successfully fetched ${posts.length} posts`);
     
-    // Validate posts structure
+    // Log image URLs for debugging
+    posts.forEach((post: Post, index: number) => {
+      console.log(`Post ${index + 1} image:`, post.featuredImage);
+    });
+    
     if (!Array.isArray(posts)) {
       console.error('Posts is not an array:', posts);
       return [];
@@ -68,7 +72,7 @@ async function getPosts(page: number = 1): Promise<Post[]> {
   }
 }
 
-// Red & Orange gradient backgrounds for cards with navy accents
+// Red & Orange gradient backgrounds for cards with navy accents (fallback)
 const gradients = [
   "bg-gradient-to-r from-red-500 to-orange-500",
   "bg-gradient-to-r from-red-600 to-orange-400",
@@ -127,7 +131,8 @@ const fallbackPosts: Post[] = [
     status: "publish",
     link: "https://news.nepalvoices.com/welcome-to-nepal-voices",
     date: new Date().toISOString(),
-    content: "Welcome to Nepal Voices - your trusted source for news from the Himalayas. We bring you the latest updates, stories, and insights from Nepal and beyond."
+    content: "Welcome to Nepal Voices - your trusted source for news from the Himalayas. We bring you the latest updates, stories, and insights from Nepal and beyond.",
+    featuredImage: null
   },
   {
     id: "2",
@@ -137,7 +142,8 @@ const fallbackPosts: Post[] = [
     status: "publish",
     link: "https://news.nepalvoices.com/exploring-himalayan-culture",
     date: new Date().toISOString(),
-    content: "Discover the diverse and vibrant cultures that thrive in the Himalayan region, from ancient traditions to modern innovations."
+    content: "Discover the diverse and vibrant cultures that thrive in the Himalayan region, from ancient traditions to modern innovations.",
+    featuredImage: null
   },
   {
     id: "3",
@@ -147,9 +153,45 @@ const fallbackPosts: Post[] = [
     status: "publish",
     link: "https://news.nepalvoices.com/nepal-economic-growth",
     date: new Date().toISOString(),
-    content: "Latest updates on Nepal's economic progress, infrastructure development, and opportunities for investment and growth."
+    content: "Latest updates on Nepal's economic progress, infrastructure development, and opportunities for investment and growth.",
+    featuredImage: null
   }
 ];
+
+// Image component with fallback - FIXED TYPE ISSUE
+function NewsImage({ src, alt, className, fallbackGradient }: { 
+  src: string | null | undefined; 
+  alt: string; 
+  className: string;
+  fallbackGradient: string;
+}) {
+  // Handle null, undefined, or empty string
+  if (!src) {
+    return (
+      <div className={`${className} ${fallbackGradient} flex items-center justify-center text-white font-bold`}>
+        {alt.substring(0, 2)}
+      </div>
+    );
+  }
+
+  return (
+    <img 
+      src={src} 
+      alt={alt}
+      className={className}
+      loading="lazy"
+      onError={(e) => {
+        // If image fails to load, show gradient fallback
+        const target = e.target as HTMLImageElement;
+        target.style.display = 'none';
+        const fallback = target.nextElementSibling as HTMLElement;
+        if (fallback) {
+          fallback.classList.remove('hidden');
+        }
+      }}
+    />
+  );
+}
 
 export default async function HomePage() {
   let initialPosts: Post[] = [];
@@ -169,8 +211,7 @@ export default async function HomePage() {
       console.log('Sample post:', {
         id: initialPosts[0].id,
         title: initialPosts[0].title,
-        uri: initialPosts[0].uri,
-        link: initialPosts[0].link
+        featuredImage: initialPosts[0].featuredImage
       });
     }
   } catch (error) {
@@ -348,8 +389,18 @@ export default async function HomePage() {
                       className="news-card featured-card border-2 border-blue-800 hover:border-red-600 transition-colors duration-300 bg-gray-800/95 backdrop-blur-md shadow-xl"
                       data-post-id={post.id}
                     >
-                      {/* Article Image Placeholder */}
-                      <div className={`card-image h-48 ${getGradient(index)} relative overflow-hidden`}>
+                      {/* Article Image - Now using actual WordPress images */}
+                      <div className="card-image h-48 relative overflow-hidden">
+                        <NewsImage 
+                          src={post.featuredImage || null}
+                          alt={post.title || "Featured News"}
+                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                          fallbackGradient={getGradient(index)}
+                        />
+                        {/* Fallback gradient (hidden by default) */}
+                        <div className={`hidden absolute inset-0 ${getGradient(index)} flex items-center justify-center text-white font-bold text-lg`}>
+                          {post.title ? post.title.substring(0, 2) : "NV"}
+                        </div>
                         <div className="absolute top-3 left-3 bg-blue-700 text-white px-2 py-1 rounded text-xs font-bold shadow-lg">
                           🇳🇵 Featured
                         </div>
@@ -417,8 +468,18 @@ export default async function HomePage() {
                       className="news-card standard-card border border-blue-800 hover:border-orange-600 transition-colors duration-300 bg-gray-800/95 backdrop-blur-md shadow-lg"
                       data-post-id={post.id}
                     >
-                      {/* Article Image Placeholder */}
-                      <div className={`card-image h-40 ${getGradient(index + 3)} relative overflow-hidden`}>
+                      {/* Article Image - Now using actual WordPress images */}
+                      <div className="card-image h-40 relative overflow-hidden">
+                        <NewsImage 
+                          src={post.featuredImage || null}
+                          alt={post.title || "Latest News"}
+                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                          fallbackGradient={getGradient(index + 3)}
+                        />
+                        {/* Fallback gradient (hidden by default) */}
+                        <div className={`hidden absolute inset-0 ${getGradient(index + 3)} flex items-center justify-center text-white font-bold`}>
+                          {post.title ? post.title.substring(0, 2) : "NV"}
+                        </div>
                         <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold shadow-lg">
                           New
                         </div>
