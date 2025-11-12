@@ -199,12 +199,10 @@ export default async function HomePage() {
                   month: 'long', 
                   day: 'numeric' 
                 })}</span>
-                <span className="cursor-pointer hover:text-red-300 transition-colors">Today's Paper</span>
+                {/* REMOVED: Today's Paper */}
               </div>
               <div className="flex items-center space-x-4">
-                {/* CHANGED: Subscribe to English */}
                 <button className="text-blue-200 hover:text-red-300 transition-colors">Subscribe</button>
-                {/* CHANGED: Login to English */}
                 <button className="bg-gradient-to-r from-red-600 to-orange-500 text-white px-4 py-1 text-xs rounded-full hover:from-red-700 hover:to-orange-600 transition-all shadow-lg border border-blue-300">
                   Login
                 </button>
@@ -233,7 +231,6 @@ export default async function HomePage() {
                   <div className="absolute bottom-6 left-4 w-4 h-2 bg-gray-300 rounded-full"></div>
                 </div>
               </div>
-              {/* CHANGED: Slogan to English */}
               <p className="text-xs text-blue-300 uppercase tracking-widest">
                 Trusted News from the Himalayas
               </p>
@@ -283,8 +280,9 @@ export default async function HomePage() {
               <section className="mb-12">
                 <div className="flex items-center mb-6">
                   <div className="w-1 h-8 bg-blue-300 mr-3 rounded-full shadow"></div>
+                  {/* UPDATED: Both Nepali and English for Featured Stories */}
                   <h2 className={`${playfair.className} text-3xl font-bold text-blue-100 bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm`}>
-                    Featured Stories
+                    Featured Stories / विशेष समाचार
                   </h2>
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -343,18 +341,7 @@ export default async function HomePage() {
                           </div>
                         </div>
 
-                        {/* Static Read More */}
-                        <div className="static-content">
-                          {/* UPDATED: Link opens WordPress post directly */}
-                          <a
-                            href={getPostUrl(post)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-red-400 hover:text-blue-300 font-medium transition-colors duration-300 inline-block mt-2"
-                          >
-                            Read more →
-                          </a>
-                        </div>
+                        {/* REMOVED: Static Read More section */}
                       </div>
                     </div>
                   ))}
@@ -371,8 +358,9 @@ export default async function HomePage() {
               <section className="mb-12">
                 <div className="flex items-center mb-6">
                   <div className="w-1 h-8 bg-red-400 mr-3 rounded-full shadow"></div>
+                  {/* UPDATED: Both Nepali and English for Latest Stories */}
                   <h2 className={`${playfair.className} text-3xl font-bold text-blue-100 bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm`}>
-                    Latest Stories
+                    Latest Stories / नयाँ समाचार
                   </h2>
                 </div>
                 
@@ -429,18 +417,7 @@ export default async function HomePage() {
                           </a>
                         </div>
 
-                        {/* Static Read More */}
-                        <div className="static-content">
-                          {/* UPDATED: Link opens WordPress post directly */}
-                          <a
-                            href={getPostUrl(post)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-red-400 hover:text-blue-300 text-xs font-medium transition-colors duration-300"
-                          >
-                            Read more →
-                          </a>
-                        </div>
+                        {/* REMOVED: Static Read More section */}
                       </div>
 
                       {/* Smooth Hover Overlay Effect */}
@@ -509,7 +486,7 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* UPDATED: Footer in English */}
+        {/* Footer in English */}
         <footer className="bg-gradient-to-r from-blue-800 via-blue-700 to-red-700 text-white border-t-4 border-orange-500 backdrop-blur-md shadow-2xl">
           <div className="max-w-7xl mx-auto px-4 py-12">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
