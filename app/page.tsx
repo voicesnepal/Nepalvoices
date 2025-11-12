@@ -28,7 +28,6 @@ interface Post {
 // Server component - fetch data on server
 async function getPosts(page: number = 1): Promise<Post[]> {
   try {
-    // Use relative URL for both development and production
     const baseUrl = process.env.NODE_ENV === 'production' 
       ? process.env.NEXT_PUBLIC_SITE_URL || 'https://www.nepalvoices.com/'
       : 'http://localhost:3000';
@@ -72,11 +71,20 @@ function getCleanContent(content: string | null) {
   return content.replace(/<[^>]*>/g, '').substring(0, 150) + '...';
 }
 
+// UPDATED FUNCTION: Directly opens WordPress posts
 function getPostUrl(post: Post): string {
-  // Use the provided link if available, otherwise construct from URI
+  // Use the WordPress post link directly - this opens the actual WordPress post
   if (post.link) return post.link;
-  if (post.uri) return `https://news.nepalvoices.com/news${post.uri}`;
-  return `https://news.nepalvoices.com/news/${post.slug}`;
+  
+  // Fallback: Construct URL from slug/URI
+  if (post.uri) {
+    // Remove leading slash if present and ensure proper URL
+    const cleanUri = post.uri.startsWith('/') ? post.uri.substring(1) : post.uri;
+    return `https://news.nepalvoices.com/${cleanUri}`;
+  }
+  
+  // Final fallback using slug
+  return `https://news.nepalvoices.com/${post.slug}`;
 }
 
 export default async function HomePage() {
@@ -268,12 +276,13 @@ export default async function HomePage() {
                       
                       {/* Article Content */}
                       <div className="p-5">
+                        {/* UPDATED: Link opens WordPress post directly */}
                         <h3 className={`${playfair.className} text-xl font-bold mb-3 line-clamp-2 text-blue-100`}>
                           <a
                             href={getPostUrl(post)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="hover:text-red-300 transition-colors duration-300"
+                            className="hover:text-red-300 transition-colors duration-300 block"
                           >
                             {post.title || post.slug}
                           </a>
@@ -293,13 +302,14 @@ export default async function HomePage() {
                             {getCleanContent(post.content)}
                           </p>
                           <div className="flex items-center justify-between">
+                            {/* UPDATED: Button opens WordPress post directly */}
                             <a
                               href={getPostUrl(post)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="read-more-btn bg-gradient-to-r from-blue-700 to-red-500 hover:from-blue-600 hover:to-red-400 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-300"
+                              className="read-more-btn bg-gradient-to-r from-blue-700 to-red-500 hover:from-blue-600 hover:to-red-400 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-300 font-semibold"
                             >
-                              Read Full Story
+                              Read Full Story on Nepal Voices
                             </a>
                             <span className="text-xs text-blue-400">5 min read</span>
                           </div>
@@ -307,13 +317,14 @@ export default async function HomePage() {
 
                         {/* Static Read More */}
                         <div className="static-content">
+                          {/* UPDATED: Link opens WordPress post directly */}
                           <a
                             href={getPostUrl(post)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-red-400 hover:text-blue-300 font-medium transition-colors duration-300 inline-block mt-2"
                           >
-                            Read more →
+                            Read full article →
                           </a>
                         </div>
                       </div>
@@ -354,12 +365,13 @@ export default async function HomePage() {
                       
                       {/* Article Content */}
                       <div className="p-4">
+                        {/* UPDATED: Link opens WordPress post directly */}
                         <h3 className={`${playfair.className} text-lg font-bold mb-2 line-clamp-3 text-blue-100`}>
                           <a
                             href={getPostUrl(post)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="hover:text-red-300 transition-colors duration-300"
+                            className="hover:text-red-300 transition-colors duration-300 block"
                           >
                             {post.title || post.slug}
                           </a>
@@ -378,25 +390,27 @@ export default async function HomePage() {
                           <p className="text-xs text-blue-300 leading-relaxed mb-3">
                             {getCleanContent(post.content)}
                           </p>
+                          {/* UPDATED: Button opens WordPress post directly */}
                           <a
                             href={getPostUrl(post)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="read-more-btn compact-btn bg-gradient-to-r from-blue-700 to-orange-400 hover:from-blue-600 hover:to-orange-300 text-white px-3 py-2 rounded-lg text-xs shadow-lg transition-all duration-300"
+                            className="read-more-btn compact-btn bg-gradient-to-r from-blue-700 to-orange-400 hover:from-blue-600 hover:to-orange-300 text-white px-3 py-2 rounded-lg text-xs shadow-lg transition-all duration-300 font-semibold w-full text-center block"
                           >
-                            Read Story
+                            Read on Nepal Voices
                           </a>
                         </div>
 
                         {/* Static Read More */}
                         <div className="static-content">
+                          {/* UPDATED: Link opens WordPress post directly */}
                           <a
                             href={getPostUrl(post)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-red-400 hover:text-blue-300 text-xs font-medium transition-colors duration-300"
                           >
-                            Read more →
+                            Read article →
                           </a>
                         </div>
                       </div>
@@ -428,13 +442,114 @@ export default async function HomePage() {
               </div>
             )}
 
-            {/* Rest of your existing code for CTA, footer, etc. */}
-            {/* ... (keep your existing CTA and footer code) ... */}
+            {/* Call to Action Section */}
+            <div className="mb-12 bg-gradient-to-r from-blue-800 via-red-600 to-orange-500 rounded-2xl p-8 text-white text-center backdrop-blur-sm shadow-2xl relative overflow-hidden">
+              {/* Decorative elements */}
+              <div className="absolute top-4 left-4 text-2xl opacity-30">🇳🇵</div>
+              <div className="absolute bottom-4 right-4 text-2xl opacity-30">🏔️</div>
+              
+              <div className="relative z-10">
+                <h3 className={`${playfair.className} text-2xl font-bold mb-4`}>
+                  Stay Informed with Nepal Voices
+                </h3>
+                <p className="mb-6 text-blue-200 max-w-2xl mx-auto">
+                  Get the latest news, in-depth analysis, and exclusive stories from the heart of the Himalayas delivered to your inbox.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                  <input 
+                    type="email" 
+                    placeholder="Enter your email"
+                    className="px-4 py-3 rounded-lg text-gray-900 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-orange-300 backdrop-blur-sm border border-gray-300"
+                  />
+                  <button className="bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 px-6 py-3 rounded-lg font-bold hover:from-yellow-300 hover:to-orange-400 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 border border-yellow-300">
+                    Subscribe Now
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Loading area for infinite scroll */}
+            <div id="loader-area" className="text-center py-12 border-t border-blue-800 hidden">
+              <div className="inline-flex items-center bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm">
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-r-transparent mr-3"></div>
+                <span className="text-sm text-blue-300">Loading more stories from Nepal...</span>
+              </div>
+            </div>
+
+            {/* Intersection observer target */}
+            <div id="scroll-loader" className="h-1"></div>
           </div>
         </div>
 
-        {/* Your existing footer code remains the same */}
-        {/* ... */}
+        {/* NYT-style Footer */}
+        <footer className="bg-gradient-to-r from-blue-800 via-blue-700 to-red-700 text-white border-t-4 border-orange-500 backdrop-blur-md shadow-2xl">
+          <div className="max-w-7xl mx-auto px-4 py-12">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              <div>
+                <h4 className={`${playfair.className} font-bold text-lg mb-4`}>
+                  <span className="bg-red-500 px-2 py-1 rounded shadow">NEWS</span>
+                </h4>
+                <ul className="space-y-2 text-sm text-blue-200">
+                  <li><a href="https://news.nepalvoices.com" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Home Page</a></li>
+                  <li><a href="https://news.nepalvoices.com/world" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">World</a></li>
+                  <li><a href="https://news.nepalvoices.com/nepal" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Nepal</a></li>
+                  <li><a href="https://news.nepalvoices.com/politics" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Politics</a></li>
+                  <li><a href="https://news.nepalvoices.com/business" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Business</a></li>
+                </ul>
+              </div>
+              
+              <div>
+                <h4 className="font-bold text-lg mb-4">
+                  <span className="bg-orange-400 px-2 py-1 rounded shadow">OPINION</span>
+                </h4>
+                <ul className="space-y-2 text-sm text-blue-200">
+                  <li><a href="https://news.nepalvoices.com/opinion" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Today's Opinions</a></li>
+                  <li><a href="https://news.nepalvoices.com/editorials" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Editorials</a></li>
+                  <li><a href="https://news.nepalvoices.com/columnists" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Columnists</a></li>
+                  <li><a href="https://news.nepalvoices.com/letters" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Letters</a></li>
+                </ul>
+              </div>
+              
+              <div>
+                <h4 className="font-bold text-lg mb-4">
+                  <span className="bg-red-500 px-2 py-1 rounded shadow">SUBSCRIBE</span>
+                </h4>
+                <ul className="space-y-2 text-sm text-blue-200">
+                  <li><a href="https://news.nepalvoices.com/subscribe" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Digital Subscriptions</a></li>
+                  <li><a href="https://news.nepalvoices.com/gift-subscriptions" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Gift Subscriptions</a></li>
+                  <li><a href="https://news.nepalvoices.com/group-subscriptions" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Group Subscriptions</a></li>
+                  <li><a href="https://news.nepalvoices.com/newsletters" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Email Newsletters</a></li>
+                </ul>
+              </div>
+              
+              <div>
+                <h4 className="font-bold text-lg mb-4">
+                  <span className="bg-orange-400 px-2 py-1 rounded shadow">COMPANY</span>
+                </h4>
+                <ul className="space-y-2 text-sm text-blue-200">
+                  <li><a href="https://news.nepalvoices.com/about" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">About</a></li>
+                  <li><a href="https://news.nepalvoices.com/contact" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Contact</a></li>
+                  <li><a href="https://news.nepalvoices.com/careers" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Careers</a></li>
+                  <li><a href="https://news.nepalvoices.com/advertise" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Advertise</a></li>
+                </ul>
+              </div>
+            </div>
+            
+            <div className="border-t border-blue-600 mt-8 pt-8 text-sm text-blue-300">
+              <div className="flex flex-col md:flex-row justify-between items-center">
+                <div className="flex items-center space-x-2 mb-4 md:mb-0">
+                  <div className="w-6 h-6 bg-gradient-to-br from-blue-300 to-red-400 rounded-full shadow"></div>
+                  <p>© {new Date().getFullYear()} Nepal Voices. All rights reserved.</p>
+                </div>
+                <div className="flex space-x-6">
+                  <a href="https://news.nepalvoices.com/privacy-policy" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Privacy Policy</a>
+                  <a href="https://news.nepalvoices.com/terms-of-service" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Terms of Service</a>
+                  <a href="https://news.nepalvoices.com/sitemap" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Site Map</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   );
