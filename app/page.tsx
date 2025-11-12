@@ -87,6 +87,22 @@ function getPostUrl(post: Post): string {
   return `https://news.nepalvoices.com/${post.slug}`;
 }
 
+// NEW FUNCTION: Get WordPress category URLs
+function getCategoryUrl(categorySlug: string): string {
+  const categoryUrls: { [key: string]: string } = {
+    "राजनीति": "https://news.nepalvoices.com/category/politics",
+    "समाज": "https://news.nepalvoices.com/category/society",
+    "अर्थतन्त्र": "https://news.nepalvoices.com/category/economy",
+    "विज्ञान प्रविधि": "https://news.nepalvoices.com/category/technology",
+    "कला साहित्य": "https://news.nepalvoices.com/category/arts",
+    "खेलकुद": "https://news.nepalvoices.com/category/sports",
+    "विश्व": "https://news.nepalvoices.com/category/world",
+    "Podcast": "https://news.nepalvoices.com/category/podcast"
+  };
+  
+  return categoryUrls[categorySlug] || `https://news.nepalvoices.com/category/${categorySlug.toLowerCase()}`;
+}
+
 export default async function HomePage() {
   // Fetch initial posts on server
   const initialPosts = await getPosts(1);
@@ -106,6 +122,18 @@ export default async function HomePage() {
   const breakingNewsPosts = initialPosts.slice(0, 3);
   const featuredPosts = initialPosts.slice(0, 3);
   const latestPosts = initialPosts.slice(3);
+
+  // UPDATED: Nepali categories with WordPress links
+  const categories = [
+    "राजनीति",
+    "समाज", 
+    "अर्थतन्त्र",
+    "विज्ञान प्रविधि",
+    "कला साहित्य",
+    "खेलकुद",
+    "विश्व",
+    "Podcast"
+  ];
 
   return (
     <div className={`${inter.className} min-h-screen text-blue-100 relative`}>
@@ -171,12 +199,12 @@ export default async function HomePage() {
                   month: 'long', 
                   day: 'numeric' 
                 })}</span>
-                <span className="cursor-pointer hover:text-red-300 transition-colors">Today's Paper</span>
+                <span className="cursor-pointer hover:text-red-300 transition-colors">आजको पेपर</span>
               </div>
               <div className="flex items-center space-x-4">
-                <button className="text-blue-200 hover:text-red-300 transition-colors">Subscribe</button>
+                <button className="text-blue-200 hover:text-red-300 transition-colors">सदस्यता</button>
                 <button className="bg-gradient-to-r from-red-600 to-orange-500 text-white px-4 py-1 text-xs rounded-full hover:from-red-700 hover:to-orange-600 transition-all shadow-lg border border-blue-300">
-                  Login
+                  लगइन
                 </button>
               </div>
             </div>
@@ -191,6 +219,7 @@ export default async function HomePage() {
                   <div className="absolute top-0 left-4 w-2 h-4 bg-yellow-400"></div>
                 </div>
                 
+                {/* UPDATED: Title changed back to English "Nepal Voices" */}
                 <h1 className={`${playfair.className} text-5xl font-black tracking-tight bg-gradient-to-r from-blue-300 via-red-400 to-orange-400 bg-clip-text text-transparent`}>
                   Nepal Voices
                 </h1>
@@ -204,26 +233,23 @@ export default async function HomePage() {
                 </div>
               </div>
               <p className="text-xs text-blue-300 uppercase tracking-widest">
-                Trusted News from the Himalayas
+                हिमालयबाट विश्वसनीय समाचार
               </p>
             </header>
 
-            {/* Main Navigation - Enhanced with Perfect Alignment */}
+            {/* UPDATED: Main Navigation with Nepali categories */}
             <nav className="border-t border-b border-orange-800 bg-gradient-to-r from-blue-900/20 to-red-900/20 backdrop-blur-sm">
               <div className="flex justify-center py-3">
                 <div className="flex flex-wrap justify-center gap-4 md:gap-6 text-sm font-medium max-w-6xl mx-auto px-4">
-                  {[
-                    "World", "Nepal", "Politics", "Business", "Opinion", 
-                    "Technology", "Science", "Health", "Sports", "Arts", 
-                    "Style", "Fashion & Culture", "Education", "Environment",
-                    "Travel", "Entertainment", "Economy", "Lifestyle"
-                  ].map((section) => (
+                  {categories.map((category) => (
                     <a 
-                      key={section} 
-                      href="#" 
+                      key={category} 
+                      href={getCategoryUrl(category)}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="text-blue-200 hover:text-red-300 uppercase tracking-wide transition-colors font-semibold duration-300 whitespace-nowrap px-2 py-1 text-xs md:text-sm hover:bg-blue-800/30 rounded-md"
                     >
-                      {section}
+                      {category}
                     </a>
                   ))}
                 </div>
@@ -256,7 +282,7 @@ export default async function HomePage() {
                 <div className="flex items-center mb-6">
                   <div className="w-1 h-8 bg-blue-300 mr-3 rounded-full shadow"></div>
                   <h2 className={`${playfair.className} text-3xl font-bold text-blue-100 bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm`}>
-                    Featured Stories
+                    विशेष समाचार
                   </h2>
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -269,7 +295,7 @@ export default async function HomePage() {
                       {/* Article Image Placeholder */}
                       <div className={`card-image h-48 ${getGradient(index)} relative overflow-hidden`}>
                         <div className="absolute top-3 left-3 bg-blue-700 text-white px-2 py-1 rounded text-xs font-bold shadow-lg">
-                          🇳🇵 Featured
+                          🇳🇵 विशेष
                         </div>
                         <div className="image-overlay"></div>
                       </div>
@@ -309,9 +335,9 @@ export default async function HomePage() {
                               rel="noopener noreferrer"
                               className="read-more-btn bg-gradient-to-r from-blue-700 to-red-500 hover:from-blue-600 hover:to-red-400 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-300 font-semibold"
                             >
-                              Read Full Story on Nepal Voices
+                              पूरा पढ्नुहोस्
                             </a>
-                            <span className="text-xs text-blue-400">5 min read</span>
+                            <span className="text-xs text-blue-400">५ मिनेट पढ्न</span>
                           </div>
                         </div>
 
@@ -324,7 +350,7 @@ export default async function HomePage() {
                             rel="noopener noreferrer"
                             className="text-red-400 hover:text-blue-300 font-medium transition-colors duration-300 inline-block mt-2"
                           >
-                            Read full article →
+                            पूरा पढ्नुहोस् →
                           </a>
                         </div>
                       </div>
@@ -334,7 +360,7 @@ export default async function HomePage() {
               </section>
             ) : (
               <div className="text-center py-12 bg-gray-800/50 rounded-lg mb-12">
-                <p className="text-blue-300">No featured posts available.</p>
+                <p className="text-blue-300">कुनै विशेष समाचार छैन।</p>
               </div>
             )}
 
@@ -344,7 +370,7 @@ export default async function HomePage() {
                 <div className="flex items-center mb-6">
                   <div className="w-1 h-8 bg-red-400 mr-3 rounded-full shadow"></div>
                   <h2 className={`${playfair.className} text-3xl font-bold text-blue-100 bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm`}>
-                    Latest Stories
+                    नयाँ समाचार
                   </h2>
                 </div>
                 
@@ -358,7 +384,7 @@ export default async function HomePage() {
                       {/* Article Image Placeholder */}
                       <div className={`card-image h-40 ${getGradient(index + 3)} relative overflow-hidden`}>
                         <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold shadow-lg">
-                          New
+                          नयाँ
                         </div>
                         <div className="image-overlay"></div>
                       </div>
@@ -397,7 +423,7 @@ export default async function HomePage() {
                             rel="noopener noreferrer"
                             className="read-more-btn compact-btn bg-gradient-to-r from-blue-700 to-orange-400 hover:from-blue-600 hover:to-orange-300 text-white px-3 py-2 rounded-lg text-xs shadow-lg transition-all duration-300 font-semibold w-full text-center block"
                           >
-                            Read on Nepal Voices
+                            पढ्नुहोस्
                           </a>
                         </div>
 
@@ -410,7 +436,7 @@ export default async function HomePage() {
                             rel="noopener noreferrer"
                             className="text-red-400 hover:text-blue-300 text-xs font-medium transition-colors duration-300"
                           >
-                            Read article →
+                            पढ्नुहोस् →
                           </a>
                         </div>
                       </div>
@@ -423,7 +449,7 @@ export default async function HomePage() {
               </section>
             ) : initialPosts.length > 0 && (
               <div className="text-center py-8 bg-gray-800/50 rounded-lg">
-                <p className="text-blue-300">No additional stories available.</p>
+                <p className="text-blue-300">थप समाचार छैन।</p>
               </div>
             )}
 
@@ -431,13 +457,13 @@ export default async function HomePage() {
             {initialPosts.length === 0 && (
               <div className="text-center py-16 bg-gray-800/50 rounded-lg">
                 <h3 className={`${playfair.className} text-2xl font-bold text-blue-100 mb-4`}>
-                  No News Available
+                  कुनै समाचार छैन
                 </h3>
                 <p className="text-blue-300 max-w-2xl mx-auto">
-                  We're currently unable to load the latest news. Please check back later or 
+                  हामी अहिले नयाँ समाचार लोड गर्न सकिरहेको छैनौं। कृपया पछि फेरि जाँच गर्नुहोस् वा
                   <a href="https://news.nepalvoices.com" target="_blank" rel="noopener noreferrer" className="text-red-400 hover:text-blue-300 ml-1">
-                    visit our news source directly
-                  </a>.
+                    सीधै हाम्रो समाचार स्रोत भ्रमण गर्नुहोस्
+                  </a>।
                 </p>
               </div>
             )}
@@ -450,19 +476,19 @@ export default async function HomePage() {
               
               <div className="relative z-10">
                 <h3 className={`${playfair.className} text-2xl font-bold mb-4`}>
-                  Stay Informed with Nepal Voices
+                  नेपाल भ्वाइससँग जानकारीमा रहनुहोस्
                 </h3>
                 <p className="mb-6 text-blue-200 max-w-2xl mx-auto">
-                  Get the latest news, in-depth analysis, and exclusive stories from the heart of the Himalayas delivered to your inbox.
+                  हिमालयको हृदयबाट नयाँ समाचार, गहिरो विश्लेषण, र विशेष कथाहरू तपाईंको इनबक्समा प्राप्त गर्नुहोस्।
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                   <input 
                     type="email" 
-                    placeholder="Enter your email"
+                    placeholder="तपाईंको इमेल प्रविष्ट गर्नुहोस्"
                     className="px-4 py-3 rounded-lg text-gray-900 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-orange-300 backdrop-blur-sm border border-gray-300"
                   />
                   <button className="bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 px-6 py-3 rounded-lg font-bold hover:from-yellow-300 hover:to-orange-400 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 border border-yellow-300">
-                    Subscribe Now
+                    सदस्यता लिनुहोस्
                   </button>
                 </div>
               </div>
@@ -472,7 +498,7 @@ export default async function HomePage() {
             <div id="loader-area" className="text-center py-12 border-t border-blue-800 hidden">
               <div className="inline-flex items-center bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-r-transparent mr-3"></div>
-                <span className="text-sm text-blue-300">Loading more stories from Nepal...</span>
+                <span className="text-sm text-blue-300">नेपालबाट थप समाचार लोड हुँदै...</span>
               </div>
             </div>
 
@@ -487,50 +513,50 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               <div>
                 <h4 className={`${playfair.className} font-bold text-lg mb-4`}>
-                  <span className="bg-red-500 px-2 py-1 rounded shadow">NEWS</span>
+                  <span className="bg-red-500 px-2 py-1 rounded shadow">समाचार</span>
                 </h4>
                 <ul className="space-y-2 text-sm text-blue-200">
-                  <li><a href="https://news.nepalvoices.com" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Home Page</a></li>
-                  <li><a href="https://news.nepalvoices.com/world" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">World</a></li>
-                  <li><a href="https://news.nepalvoices.com/nepal" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Nepal</a></li>
-                  <li><a href="https://news.nepalvoices.com/politics" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Politics</a></li>
-                  <li><a href="https://news.nepalvoices.com/business" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Business</a></li>
+                  <li><a href="https://news.nepalvoices.com" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">गृहपृष्ठ</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/world" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">विश्व</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/politics" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">राजनीति</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/economy" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">अर्थतन्त्र</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/sports" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">खेलकुद</a></li>
                 </ul>
               </div>
               
               <div>
                 <h4 className="font-bold text-lg mb-4">
-                  <span className="bg-orange-400 px-2 py-1 rounded shadow">OPINION</span>
+                  <span className="bg-orange-400 px-2 py-1 rounded shadow">विचार</span>
                 </h4>
                 <ul className="space-y-2 text-sm text-blue-200">
-                  <li><a href="https://news.nepalvoices.com/opinion" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Today's Opinions</a></li>
-                  <li><a href="https://news.nepalvoices.com/editorials" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Editorials</a></li>
-                  <li><a href="https://news.nepalvoices.com/columnists" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Columnists</a></li>
-                  <li><a href="https://news.nepalvoices.com/letters" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Letters</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/opinion" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">आजको विचार</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/editorials" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">सम्पादकीय</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/columnists" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">स्तम्भकार</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/letters" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">पत्रहरू</a></li>
                 </ul>
               </div>
               
               <div>
                 <h4 className="font-bold text-lg mb-4">
-                  <span className="bg-red-500 px-2 py-1 rounded shadow">SUBSCRIBE</span>
+                  <span className="bg-red-500 px-2 py-1 rounded shadow">सदस्यता</span>
                 </h4>
                 <ul className="space-y-2 text-sm text-blue-200">
-                  <li><a href="https://news.nepalvoices.com/subscribe" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Digital Subscriptions</a></li>
-                  <li><a href="https://news.nepalvoices.com/gift-subscriptions" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Gift Subscriptions</a></li>
-                  <li><a href="https://news.nepalvoices.com/group-subscriptions" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Group Subscriptions</a></li>
-                  <li><a href="https://news.nepalvoices.com/newsletters" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Email Newsletters</a></li>
+                  <li><a href="https://news.nepalvoices.com/subscribe" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">डिजिटल सदस्यता</a></li>
+                  <li><a href="https://news.nepalvoices.com/gift-subscriptions" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">उपहार सदस्यता</a></li>
+                  <li><a href="https://news.nepalvoices.com/group-subscriptions" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">समूह सदस्यता</a></li>
+                  <li><a href="https://news.nepalvoices.com/newsletters" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">इमेल न्यूजलेटर</a></li>
                 </ul>
               </div>
               
               <div>
                 <h4 className="font-bold text-lg mb-4">
-                  <span className="bg-orange-400 px-2 py-1 rounded shadow">COMPANY</span>
+                  <span className="bg-orange-400 px-2 py-1 rounded shadow">कम्पनी</span>
                 </h4>
                 <ul className="space-y-2 text-sm text-blue-200">
-                  <li><a href="https://news.nepalvoices.com/about" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">About</a></li>
-                  <li><a href="https://news.nepalvoices.com/contact" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Contact</a></li>
-                  <li><a href="https://news.nepalvoices.com/careers" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Careers</a></li>
-                  <li><a href="https://news.nepalvoices.com/advertise" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Advertise</a></li>
+                  <li><a href="https://news.nepalvoices.com/about" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">हाम्रो बारेमा</a></li>
+                  <li><a href="https://news.nepalvoices.com/contact" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">सम्पर्क</a></li>
+                  <li><a href="https://news.nepalvoices.com/careers" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">क्यारियर</a></li>
+                  <li><a href="https://news.nepalvoices.com/advertise" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">विज्ञापन</a></li>
                 </ul>
               </div>
             </div>
@@ -539,12 +565,12 @@ export default async function HomePage() {
               <div className="flex flex-col md:flex-row justify-between items-center">
                 <div className="flex items-center space-x-2 mb-4 md:mb-0">
                   <div className="w-6 h-6 bg-gradient-to-br from-blue-300 to-red-400 rounded-full shadow"></div>
-                  <p>© {new Date().getFullYear()} Nepal Voices. All rights reserved.</p>
+                  <p>© {new Date().getFullYear()} Nepal Voices. सर्वाधिकार सुरक्षित।</p>
                 </div>
                 <div className="flex space-x-6">
-                  <a href="https://news.nepalvoices.com/privacy-policy" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Privacy Policy</a>
-                  <a href="https://news.nepalvoices.com/terms-of-service" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Terms of Service</a>
-                  <a href="https://news.nepalvoices.com/sitemap" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Site Map</a>
+                  <a href="https://news.nepalvoices.com/privacy-policy" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">गोपनीयता नीति</a>
+                  <a href="https://news.nepalvoices.com/terms-of-service" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">सेवाका सर्तहरू</a>
+                  <a href="https://news.nepalvoices.com/sitemap" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">साइटम्याप</a>
                 </div>
               </div>
             </div>
