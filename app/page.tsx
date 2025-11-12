@@ -71,7 +71,7 @@ function getCleanContent(content: string | null) {
   return content.replace(/<[^>]*>/g, '').substring(0, 150) + '...';
 }
 
-// UPDATED FUNCTION: Directly opens WordPress posts
+// UPDATED FUNCTION: Directly opens WordPress posts in same tab
 function getPostUrl(post: Post): string {
   // Use the WordPress post link directly - this opens the actual WordPress post
   if (post.link) return post.link;
@@ -244,8 +244,6 @@ export default async function HomePage() {
                     <a 
                       key={category} 
                       href={getCategoryUrl(category)}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="text-blue-200 hover:text-red-300 uppercase tracking-wide transition-colors font-semibold duration-300 whitespace-nowrap px-2 py-1 text-xs md:text-sm hover:bg-blue-800/30 rounded-md"
                     >
                       {category}
@@ -302,12 +300,10 @@ export default async function HomePage() {
                       
                       {/* Article Content */}
                       <div className="p-5">
-                        {/* UPDATED: Link opens WordPress post directly */}
+                        {/* UPDATED: Link opens WordPress post in same tab */}
                         <h3 className={`${playfair.className} text-xl font-bold mb-3 line-clamp-2 text-blue-100`}>
                           <a
                             href={getPostUrl(post)}
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className="hover:text-red-300 transition-colors duration-300 block"
                           >
                             {post.title || post.slug}
@@ -328,11 +324,9 @@ export default async function HomePage() {
                             {getCleanContent(post.content)}
                           </p>
                           <div className="flex items-center justify-between">
-                            {/* UPDATED: Button opens WordPress post directly */}
+                            {/* UPDATED: Button opens WordPress post in same tab */}
                             <a
                               href={getPostUrl(post)}
-                              target="_blank"
-                              rel="noopener noreferrer"
                               className="read-more-btn bg-gradient-to-r from-blue-700 to-red-500 hover:from-blue-600 hover:to-red-400 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-300 font-semibold"
                             >
                               Read Full Story
@@ -381,12 +375,10 @@ export default async function HomePage() {
                       
                       {/* Article Content */}
                       <div className="p-4">
-                        {/* UPDATED: Link opens WordPress post directly */}
+                        {/* UPDATED: Link opens WordPress post in same tab */}
                         <h3 className={`${playfair.className} text-lg font-bold mb-2 line-clamp-3 text-blue-100`}>
                           <a
                             href={getPostUrl(post)}
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className="hover:text-red-300 transition-colors duration-300 block"
                           >
                             {post.title || post.slug}
@@ -406,11 +398,9 @@ export default async function HomePage() {
                           <p className="text-xs text-blue-300 leading-relaxed mb-3">
                             {getCleanContent(post.content)}
                           </p>
-                          {/* UPDATED: Button opens WordPress post directly */}
+                          {/* UPDATED: Button opens WordPress post in same tab */}
                           <a
                             href={getPostUrl(post)}
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className="read-more-btn compact-btn bg-gradient-to-r from-blue-700 to-orange-400 hover:from-blue-600 hover:to-orange-300 text-white px-3 py-2 rounded-lg text-xs shadow-lg transition-all duration-300 font-semibold w-full text-center block"
                           >
                             Read Story
@@ -440,7 +430,7 @@ export default async function HomePage() {
                 </h3>
                 <p className="text-blue-300 max-w-2xl mx-auto">
                   We're currently unable to load the latest news. Please check back later or 
-                  <a href="https://news.nepalvoices.com" target="_blank" rel="noopener noreferrer" className="text-red-400 hover:text-blue-300 ml-1">
+                  <a href="https://news.nepalvoices.com" className="text-red-400 hover:text-blue-300 ml-1">
                     visit our news source directly
                   </a>.
                 </p>
@@ -495,11 +485,11 @@ export default async function HomePage() {
                   <span className="bg-red-500 px-2 py-1 rounded shadow">NEWS</span>
                 </h4>
                 <ul className="space-y-2 text-sm text-blue-200">
-                  <li><a href="https://news.nepalvoices.com" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Home Page</a></li>
-                  <li><a href="https://news.nepalvoices.com/category/world" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">World</a></li>
-                  <li><a href="https://news.nepalvoices.com/category/politics" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Politics</a></li>
-                  <li><a href="https://news.nepalvoices.com/category/economy" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Economy</a></li>
-                  <li><a href="https://news.nepalvoices.com/category/sports" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Sports</a></li>
+                  <li><a href="https://news.nepalvoices.com" className="hover:text-orange-300 transition-colors duration-300">Home Page</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/world" className="hover:text-orange-300 transition-colors duration-300">World</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/politics" className="hover:text-orange-300 transition-colors duration-300">Politics</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/economy" className="hover:text-orange-300 transition-colors duration-300">Economy</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/sports" className="hover:text-orange-300 transition-colors duration-300">Sports</a></li>
                 </ul>
               </div>
               
@@ -508,10 +498,10 @@ export default async function HomePage() {
                   <span className="bg-orange-400 px-2 py-1 rounded shadow">OPINION</span>
                 </h4>
                 <ul className="space-y-2 text-sm text-blue-200">
-                  <li><a href="https://news.nepalvoices.com/category/opinion" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Today's Opinions</a></li>
-                  <li><a href="https://news.nepalvoices.com/category/editorials" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Editorials</a></li>
-                  <li><a href="https://news.nepalvoices.com/category/columnists" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Columnists</a></li>
-                  <li><a href="https://news.nepalvoices.com/category/letters" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Letters</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/opinion" className="hover:text-orange-300 transition-colors duration-300">Today's Opinions</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/editorials" className="hover:text-orange-300 transition-colors duration-300">Editorials</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/columnists" className="hover:text-orange-300 transition-colors duration-300">Columnists</a></li>
+                  <li><a href="https://news.nepalvoices.com/category/letters" className="hover:text-orange-300 transition-colors duration-300">Letters</a></li>
                 </ul>
               </div>
               
@@ -520,10 +510,10 @@ export default async function HomePage() {
                   <span className="bg-red-500 px-2 py-1 rounded shadow">SUBSCRIBE</span>
                 </h4>
                 <ul className="space-y-2 text-sm text-blue-200">
-                  <li><a href="https://news.nepalvoices.com/subscribe" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Digital Subscriptions</a></li>
-                  <li><a href="https://news.nepalvoices.com/gift-subscriptions" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Gift Subscriptions</a></li>
-                  <li><a href="https://news.nepalvoices.com/group-subscriptions" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Group Subscriptions</a></li>
-                  <li><a href="https://news.nepalvoices.com/newsletters" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Email Newsletters</a></li>
+                  <li><a href="https://news.nepalvoices.com/subscribe" className="hover:text-orange-300 transition-colors duration-300">Digital Subscriptions</a></li>
+                  <li><a href="https://news.nepalvoices.com/gift-subscriptions" className="hover:text-orange-300 transition-colors duration-300">Gift Subscriptions</a></li>
+                  <li><a href="https://news.nepalvoices.com/group-subscriptions" className="hover:text-orange-300 transition-colors duration-300">Group Subscriptions</a></li>
+                  <li><a href="https://news.nepalvoices.com/newsletters" className="hover:text-orange-300 transition-colors duration-300">Email Newsletters</a></li>
                 </ul>
               </div>
               
@@ -532,10 +522,10 @@ export default async function HomePage() {
                   <span className="bg-orange-400 px-2 py-1 rounded shadow">COMPANY</span>
                 </h4>
                 <ul className="space-y-2 text-sm text-blue-200">
-                  <li><a href="https://news.nepalvoices.com/about" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">About</a></li>
-                  <li><a href="https://news.nepalvoices.com/contact" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Contact</a></li>
-                  <li><a href="https://news.nepalvoices.com/careers" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Careers</a></li>
-                  <li><a href="https://news.nepalvoices.com/advertise" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Advertise</a></li>
+                  <li><a href="https://news.nepalvoices.com/about" className="hover:text-orange-300 transition-colors duration-300">About</a></li>
+                  <li><a href="https://news.nepalvoices.com/contact" className="hover:text-orange-300 transition-colors duration-300">Contact</a></li>
+                  <li><a href="https://news.nepalvoices.com/careers" className="hover:text-orange-300 transition-colors duration-300">Careers</a></li>
+                  <li><a href="https://news.nepalvoices.com/advertise" className="hover:text-orange-300 transition-colors duration-300">Advertise</a></li>
                 </ul>
               </div>
             </div>
@@ -547,9 +537,9 @@ export default async function HomePage() {
                   <p>© {new Date().getFullYear()} Nepal Voices. All rights reserved.</p>
                 </div>
                 <div className="flex space-x-6">
-                  <a href="https://news.nepalvoices.com/privacy-policy" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Privacy Policy</a>
-                  <a href="https://news.nepalvoices.com/terms-of-service" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Terms of Service</a>
-                  <a href="https://news.nepalvoices.com/sitemap" target="_blank" rel="noopener noreferrer" className="hover:text-orange-300 transition-colors duration-300">Site Map</a>
+                  <a href="https://news.nepalvoices.com/privacy-policy" className="hover:text-orange-300 transition-colors duration-300">Privacy Policy</a>
+                  <a href="https://news.nepalvoices.com/terms-of-service" className="hover:text-orange-300 transition-colors duration-300">Terms of Service</a>
+                  <a href="https://news.nepalvoices.com/sitemap" className="hover:text-orange-300 transition-colors duration-300">Site Map</a>
                 </div>
               </div>
             </div>
