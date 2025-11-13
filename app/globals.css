@@ -22,7 +22,285 @@
   --footer-bg: #1e3a8a; /* Navy Blue */
 }
 
-/* === Base Styles === */
+/* === Nepal Mountain Background === */
+.mountain-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* Main Himalayan Range - Very Transparent */
+.himalayan-range {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 60%;
+  background: linear-gradient(180deg, 
+    transparent 0%,
+    transparent 40%,
+    #1e293b 40%,
+    #1e293b 45%,
+    #334155 45%,
+    #334155 50%,
+    #475569 50%,
+    #475569 55%,
+    #64748b 55%,
+    #64748b 60%,
+    #94a3b8 60%,
+    #94a3b8 65%,
+    #cbd5e1 65%,
+    #cbd5e1 70%,
+    #e2e8f0 70%,
+    #e2e8f0 100%
+  );
+  mask-image: url("data:image/svg+xml,%3Csvg width='1200' height='600' viewBox='0 0 1200 600' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 600 L100 450 L250 550 L400 350 L550 500 L700 300 L850 450 L1000 250 L1150 400 L1200 350 L1200 600 Z' fill='black'/%3E%3C/svg%3E");
+  mask-repeat: repeat-x;
+  mask-size: 1200px 600px;
+  opacity: 0.15; /* Very transparent */
+}
+
+/* Distant Mountain Range - Very Transparent */
+.distant-mountains {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 50%;
+  background: linear-gradient(180deg, 
+    transparent 0%,
+    transparent 50%,
+    #1e293b 50%,
+    #1e293b 55%,
+    #334155 55%,
+    #334155 60%,
+    #475569 60%,
+    #475569 65%,
+    #64748b 65%,
+    #64748b 100%
+  );
+  mask-image: url("data:image/svg+xml,%3Csvg width='1200' height='500' viewBox='0 0 1200 500' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 500 L150 400 L300 450 L450 350 L600 400 L750 300 L900 380 L1050 320 L1200 370 L1200 500 Z' fill='black'/%3E%3C/svg%3E");
+  mask-repeat: repeat-x;
+  mask-size: 1200px 500px;
+  opacity: 0.1; /* Very transparent */
+}
+
+/* Snow Peaks - Very Transparent */
+.snow-peaks {
+  position: absolute;
+  bottom: 30%;
+  width: 100%;
+  height: 30%;
+  background: linear-gradient(180deg, 
+    transparent 0%,
+    transparent 60%,
+    #e2e8f0 60%,
+    #e2e8f0 65%,
+    #f1f5f9 65%,
+    #f1f5f9 70%,
+    #ffffff 70%,
+    #ffffff 100%
+  );
+  mask-image: url("data:image/svg+xml,%3Csvg width='800' height='300' viewBox='0 0 800 300' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 300 L50 200 L120 250 L200 150 L280 220 L360 120 L440 190 L520 130 L600 180 L680 140 L750 170 L800 150 L800 300 Z' fill='black'/%3E%3C/svg%3E");
+  mask-repeat: repeat-x;
+  mask-size: 800px 300px;
+  opacity: 0.3; /* Very transparent */
+}
+
+/* === Nepali Cultural Elements - Very Subtle === */
+
+/* Nepal Flag Inspired Accents */
+.nepal-flag-accent {
+  position: absolute;
+  top: 15%;
+  right: 5%;
+  width: 80px;
+  height: 100px;
+  opacity: 0.08; /* Very subtle */
+  pointer-events: none;
+}
+
+.nepal-flag-accent::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 40px solid transparent;
+  border-right: 40px solid transparent;
+  border-bottom: 70px solid #dc2626; /* Red */
+}
+
+.nepal-flag-accent::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 0;
+  height: 0;
+  border-left: 28px solid transparent;
+  border-right: 28px solid transparent;
+  border-bottom: 50px solid white;
+  z-index: 1;
+}
+
+/* Prayer Flags - Very Subtle */
+.prayer-flags {
+  position: absolute;
+  top: 20%;
+  left: 3%;
+  width: 150px;
+  height: 80px;
+  opacity: 0.08; /* Very subtle */
+  pointer-events: none;
+}
+
+.prayer-flag {
+  position: absolute;
+  width: 16px;
+  height: 24px;
+  background: linear-gradient(135deg, #dc2626, #ea580c, #f59e0b, #16a34a, #1d4ed8);
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+}
+
+.prayer-flag:nth-child(1) { left: 0; top: 8px; animation: float 8s ease-in-out infinite; }
+.prayer-flag:nth-child(2) { left: 25px; top: 0; animation: float 9s ease-in-out infinite 1s; }
+.prayer-flag:nth-child(3) { left: 50px; top: 12px; animation: float 7s ease-in-out infinite 2s; }
+.prayer-flag:nth-child(4) { left: 75px; top: 4px; animation: float 8.5s ease-in-out infinite 3s; }
+.prayer-flag:nth-child(5) { left: 100px; top: 16px; animation: float 7.5s ease-in-out infinite 4s; }
+
+/* Stupa Element - Very Subtle */
+.stupa-element {
+  position: absolute;
+  bottom: 20%;
+  left: 10%;
+  width: 60px;
+  height: 80px;
+  opacity: 0.06; /* Very subtle */
+  pointer-events: none;
+}
+
+.stupa-element::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 15px;
+  width: 30px;
+  height: 15px;
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.stupa-element::after {
+  content: '';
+  position: absolute;
+  bottom: 15px;
+  left: 20px;
+  width: 20px;
+  height: 25px;
+  background: #e2e8f0;
+  border-radius: 50% 50% 0 0;
+}
+
+.stupa-element .stupa-spire {
+  position: absolute;
+  bottom: 40px;
+  left: 28px;
+  width: 4px;
+  height: 25px;
+  background: #fef3c7;
+}
+
+.stupa-element .stupa-umbrella {
+  position: absolute;
+  bottom: 65px;
+  left: 25px;
+  width: 10px;
+  height: 3px;
+  background: #dc2626;
+}
+
+/* Temple Element - Very Subtle */
+.temple-element {
+  position: absolute;
+  bottom: 15%;
+  right: 15%;
+  width: 70px;
+  height: 90px;
+  opacity: 0.06; /* Very subtle */
+  pointer-events: none;
+}
+
+.temple-element::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 20px;
+  width: 30px;
+  height: 40px;
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.temple-element .temple-roof-1 {
+  position: absolute;
+  bottom: 40px;
+  left: 10px;
+  width: 50px;
+  height: 12px;
+  background: #dc2626;
+  clip-path: polygon(0% 100%, 5% 0%, 95% 0%, 100% 100%);
+}
+
+.temple-element .temple-roof-2 {
+  position: absolute;
+  bottom: 52px;
+  left: 15px;
+  width: 40px;
+  height: 10px;
+  background: #ea580c;
+  clip-path: polygon(0% 100%, 5% 0%, 95% 0%, 100% 100%);
+}
+
+.temple-element .temple-roof-3 {
+  position: absolute;
+  bottom: 62px;
+  left: 20px;
+  width: 30px;
+  height: 8px;
+  background: #f59e0b;
+  clip-path: polygon(0% 100%, 5% 0%, 95% 0%, 100% 100%);
+}
+
+/* Floating Animation for Cultural Elements */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Apply floating animation to cultural elements */
+.prayer-flag,
+.stupa-element,
+.temple-element {
+  animation: float 15s ease-in-out infinite;
+}
+
+.stupa-element {
+  animation-delay: 2s;
+}
+
+.temple-element {
+  animation-delay: 4s;
+}
+
+/* Base Styles */
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -119,11 +397,6 @@ body {
 
 .border-red-300 {
   border-color: #ef4444 !important; /* Bright Red */
-}
-
-/* === Mountain Peak Clip Path === */
-.mountain-peak {
-  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
 }
 
 /* === Ultra Smooth Netflix-style Card Animations === */
@@ -330,6 +603,12 @@ body {
   .news-card:hover {
     transform: none;
   }
+  
+  .prayer-flag,
+  .stupa-element,
+  .temple-element {
+    animation: none !important;
+  }
 }
 
 /* === Responsive Improvements === */
@@ -342,6 +621,17 @@ body {
     opacity: 1;
     max-height: none;
     transform: none;
+  }
+  
+  .mountain-background {
+    opacity: 0.2;
+  }
+  
+  .nepal-flag-accent,
+  .prayer-flags,
+  .stupa-element,
+  .temple-element {
+    display: none;
   }
 }
 
@@ -508,5 +798,9 @@ p, span, div {
     opacity: 1;
     max-height: none;
     transform: none;
+  }
+  
+  .mountain-background {
+    display: none;
   }
 }
