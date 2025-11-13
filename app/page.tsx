@@ -2,6 +2,7 @@ import React from "react";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import BreakingNewsBanner from "./components/BreakingNewsBanner";
+import NewsImage from "./components/NewsImage";
 
 // Fonts - NYT Style (Load on server)
 const playfair = Playfair_Display({ 
@@ -13,7 +14,7 @@ const inter = Inter({
   weight: ["300", "400", "500", "600", "700"] 
 });
 
-// Updated Post interface to include featuredImage
+// Post interface
 interface Post {
   id: string;
   uri: string | null;
@@ -55,15 +56,6 @@ async function getPosts(page: number = 1): Promise<Post[]> {
     const posts = await res.json();
     console.log(`Successfully fetched ${posts.length} posts`);
     
-    // Debug: Check image URLs
-    posts.forEach((post: Post, index: number) => {
-      console.log(`Post ${index + 1}:`, {
-        title: post.title?.substring(0, 30),
-        hasImage: !!post.featuredImage,
-        imageUrl: post.featuredImage
-      });
-    });
-    
     if (!Array.isArray(posts)) {
       console.error('Posts is not an array:', posts);
       return [];
@@ -92,11 +84,49 @@ function getGradient(index: number) {
   return gradients[index % gradients.length];
 }
 
-function getCleanContent(content: string | null) {
+// Function to decode HTML entities and clean content
+function decodeHtmlEntities(text: string | null): string {
+  if (!text) return "No preview available.";
+  
+  // Replace common HTML entities
+  const decodedText = text
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'")
+    .replace(/&rsquo;/g, "'")
+    .replace(/&lsquo;/g, "'")
+    .replace(/&rdquo;/g, '"')
+    .replace(/&ldquo;/g, '"')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&hellip;/g, '...');
+  
+  return decodedText;
+}
+
+function getCleanContent(content: string | null): string {
   if (!content) return "No preview available.";
+  
+  // First decode HTML entities
+  const decodedContent = decodeHtmlEntities(content);
+  
   // Remove HTML tags and limit length
-  const cleanText = content.replace(/<[^>]*>/g, '').replace(/\[[^\]]*\]/g, '');
-  return cleanText.substring(0, 150) + (cleanText.length > 150 ? '...' : '');
+  const cleanText = decodedContent
+    .replace(/<[^>]*>/g, '')
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\s+/g, ' ') // Replace multiple spaces with single space
+    .trim();
+  
+  return cleanText.substring(0, 200) + (cleanText.length > 200 ? '...' : '');
+}
+
+// Function to clean title (remove HTML entities)
+function getCleanTitle(title: string | null): string {
+  if (!title) return "Untitled Post";
+  return decodeHtmlEntities(title);
 }
 
 // Directly opens WordPress posts in same tab
@@ -125,47 +155,6 @@ function getCategoryUrl(categorySlug: string): string {
   return categoryUrls[categorySlug] || `https://news.nepalvoices.com/category/${categorySlug.toLowerCase()}`;
 }
 
-// Image component with fallback
-function NewsImage({ src, alt, className, fallbackGradient }: { 
-  src: string | null | undefined; 
-  alt: string; 
-  className: string;
-  fallbackGradient: string;
-}) {
-  // Handle null, undefined, or empty string
-  if (!src) {
-    return (
-      <div className={`${className} ${fallbackGradient} flex items-center justify-center text-white font-bold`}>
-        {alt.substring(0, 2)}
-      </div>
-    );
-  }
-
-  return (
-    <div className="relative w-full h-full">
-      <img 
-        src={src} 
-        alt={alt}
-        className={className}
-        loading="lazy"
-        onError={(e) => {
-          // If image fails to load, show gradient fallback
-          const target = e.target as HTMLImageElement;
-          target.style.display = 'none';
-          const fallback = target.nextElementSibling as HTMLElement;
-          if (fallback) {
-            fallback.classList.remove('hidden');
-          }
-        }}
-      />
-      {/* Fallback gradient (hidden by default) */}
-      <div className={`hidden absolute inset-0 ${fallbackGradient} flex items-center justify-center text-white font-bold`}>
-        {alt.substring(0, 2)}
-      </div>
-    </div>
-  );
-}
-
 export default async function HomePage() {
   let initialPosts: Post[] = [];
   
@@ -173,12 +162,14 @@ export default async function HomePage() {
     // Fetch initial posts on server
     initialPosts = await getPosts(1);
     
-    console.log('=== IMAGE DEBUG INFO ===');
+    console.log('=== FINAL DEBUG INFO ===');
     initialPosts.forEach((post, index) => {
       console.log(`Post ${index + 1}:`, {
         title: post.title,
         hasFeaturedImage: !!post.featuredImage,
-        featuredImageUrl: post.featuredImage
+        hasContent: !!post.content,
+        originalTitle: post.title,
+        cleanedTitle: getCleanTitle(post.title)
       });
     });
     console.log('=== END DEBUG INFO ===');
@@ -310,34 +301,33 @@ export default async function HomePage() {
                   {featuredPosts.map((post, index) => (
                     <div
                       key={post.id}
-                      className="news-card featured-card border-2 border-blue-800 hover:border-red-600 transition-colors duration-300 bg-gray-800/95 backdrop-blur-md shadow-xl"
+                      className="news-card featured-card group flex flex-col h-full border-2 border-blue-800 hover:border-red-600 transition-all duration-500 bg-gray-800/95 backdrop-blur-md shadow-xl rounded-lg overflow-hidden hover:shadow-2xl hover:scale-[1.02]"
                     >
-                      {/* Article Image */}
-                      <div className="card-image h-48 relative overflow-hidden">
+                      {/* Article Image - Perfectly Aligned Container */}
+                      <div className="card-image h-52 w-full relative overflow-hidden bg-gray-700 flex-shrink-0">
                         <NewsImage 
-                          src={post.featuredImage || null}
-                          alt={post.title || "Featured News"}
-                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                          post={post}
+                          className="w-full h-full object-cover"
                           fallbackGradient={getGradient(index)}
+                          isFeatured={true}
                         />
-                        <div className="absolute top-3 left-3 bg-blue-700 text-white px-2 py-1 rounded text-xs font-bold shadow-lg">
+                        <div className="absolute top-3 left-3 bg-blue-700/90 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg backdrop-blur-sm">
                           🇳🇵 Featured
                         </div>
-                        <div className="image-overlay"></div>
                       </div>
                       
                       {/* Article Content */}
-                      <div className="p-5">
-                        <h3 className={`${playfair.className} text-xl font-bold mb-3 line-clamp-2 text-blue-100`}>
+                      <div className="p-6 flex flex-col flex-grow">
+                        <h3 className={`${playfair.className} text-xl font-bold mb-3 text-blue-100 group-hover:text-blue-50 transition-colors duration-300 min-h-[3.5rem] flex items-start`}>
                           <a
                             href={getPostUrl(post)}
-                            className="hover:text-red-300 transition-colors duration-300 block"
+                            className="hover:text-red-300 transition-colors duration-300 line-clamp-2"
                           >
-                            {post.title || "Untitled Post"}
+                            {getCleanTitle(post.title)}
                           </a>
                         </h3>
                         
-                        <time dateTime={post.date} className="text-xs text-blue-400 block mb-3">
+                        <time dateTime={post.date} className="text-xs text-blue-400 mb-4 flex-shrink-0">
                           {new Date(post.date).toLocaleDateString("en-US", {
                             year: "numeric",
                             month: "long",
@@ -345,18 +335,18 @@ export default async function HomePage() {
                           })}
                         </time>
 
-                        <div className="hover-content">
-                          <p className="text-sm text-blue-300 leading-relaxed mb-4">
+                        <div className="hover-content mt-auto">
+                          <p className="text-sm text-blue-300 leading-relaxed mb-4 line-clamp-3 min-h-[4rem] group-hover:text-blue-200 transition-colors duration-300">
                             {getCleanContent(post.content)}
                           </p>
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between pt-3 border-t border-blue-700/30">
                             <a
                               href={getPostUrl(post)}
-                              className="read-more-btn bg-gradient-to-r from-blue-700 to-red-500 hover:from-blue-600 hover:to-red-400 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-300 font-semibold"
+                              className="read-more-btn bg-gradient-to-r from-blue-700 to-red-500 hover:from-blue-600 hover:to-red-400 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-300 font-semibold text-sm hover:shadow-red-500/25 hover:scale-105"
                             >
                               Read Full Story
                             </a>
-                            <span className="text-xs text-blue-400">5 min read</span>
+                            <span className="text-xs text-blue-400 group-hover:text-blue-300 transition-colors">5 min read</span>
                           </div>
                         </div>
                       </div>
@@ -380,34 +370,32 @@ export default async function HomePage() {
                   {latestPosts.map((post, index) => (
                     <div
                       key={post.id}
-                      className="news-card standard-card border border-blue-800 hover:border-orange-600 transition-colors duration-300 bg-gray-800/95 backdrop-blur-md shadow-lg"
+                      className="news-card standard-card group flex flex-col h-full border border-blue-800 hover:border-orange-600 transition-all duration-500 bg-gray-800/95 backdrop-blur-md shadow-lg rounded-lg overflow-hidden hover:shadow-xl hover:scale-[1.02]"
                     >
-                      {/* Article Image */}
-                      <div className="card-image h-40 relative overflow-hidden">
+                      {/* Article Image - Perfectly Aligned Container */}
+                      <div className="card-image h-44 w-full relative overflow-hidden bg-gray-700 flex-shrink-0">
                         <NewsImage 
-                          src={post.featuredImage || null}
-                          alt={post.title || "Latest News"}
-                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                          post={post}
+                          className="w-full h-full object-cover"
                           fallbackGradient={getGradient(index + 3)}
                         />
-                        <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold shadow-lg">
+                        <div className="absolute top-2 left-2 bg-red-500/90 text-white px-2 py-1 rounded-full text-xs font-bold shadow-lg backdrop-blur-sm">
                           New
                         </div>
-                        <div className="image-overlay"></div>
                       </div>
                       
                       {/* Article Content */}
-                      <div className="p-4">
-                        <h3 className={`${playfair.className} text-lg font-bold mb-2 line-clamp-3 text-blue-100`}>
+                      <div className="p-5 flex flex-col flex-grow">
+                        <h3 className={`${playfair.className} text-lg font-bold mb-3 text-blue-100 group-hover:text-blue-50 transition-colors duration-300 min-h-[4rem] flex items-start`}>
                           <a
                             href={getPostUrl(post)}
-                            className="hover:text-red-300 transition-colors duration-300 block"
+                            className="hover:text-red-300 transition-colors duration-300 line-clamp-3"
                           >
-                            {post.title || "Untitled Post"}
+                            {getCleanTitle(post.title)}
                           </a>
                         </h3>
                         
-                        <time dateTime={post.date} className="text-xs text-blue-400 block mb-3">
+                        <time dateTime={post.date} className="text-xs text-blue-400 mb-3 flex-shrink-0">
                           {new Date(post.date).toLocaleDateString("en-US", {
                             month: "short",
                             day: "numeric",
@@ -415,13 +403,13 @@ export default async function HomePage() {
                           })}
                         </time>
 
-                        <div className="hover-content compact">
-                          <p className="text-xs text-blue-300 leading-relaxed mb-3">
+                        <div className="hover-content compact mt-auto">
+                          <p className="text-xs text-blue-300 leading-relaxed mb-4 line-clamp-3 min-h-[3rem] group-hover:text-blue-200 transition-colors duration-300">
                             {getCleanContent(post.content)}
                           </p>
                           <a
                             href={getPostUrl(post)}
-                            className="read-more-btn compact-btn bg-gradient-to-r from-blue-700 to-orange-400 hover:from-blue-600 hover:to-orange-300 text-white px-3 py-2 rounded-lg text-xs shadow-lg transition-all duration-300 font-semibold w-full text-center block"
+                            className="read-more-btn compact-btn bg-gradient-to-r from-blue-700 to-orange-400 hover:from-blue-600 hover:to-orange-300 text-white px-4 py-2 rounded-lg text-sm shadow-lg transition-all duration-300 font-semibold w-full text-center block hover:shadow-orange-500/25 hover:scale-105"
                           >
                             Read Story
                           </a>
