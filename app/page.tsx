@@ -215,7 +215,10 @@ export default async function HomePage() {
         
         <div className="relative z-10 flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <h1 className={`${playfair.className} text-4xl font-bold mb-4`}>Nepal Voices</h1>
+            <h1 className={`${playfair.className} text-4xl font-bold mb-4`}>
+              <span className="text-black">Nepal</span>
+              <span className="text-red-orange"> Voices</span>
+            </h1>
             <p className="text-blue-300">Unable to load news content. Please check the console for errors.</p>
           </div>
         </div>
@@ -299,11 +302,12 @@ export default async function HomePage() {
             {/* Main Header */}
             <header className="py-3 text-center border-t border-orange-800">
               <div className="flex items-center justify-center space-x-4 mb-1">
-                <h1 className={`${playfair.className} text-3xl font-black tracking-tight bg-gradient-to-r from-blue-300 via-red-400 to-orange-400 bg-clip-text text-transparent`}>
-                  Nepal Voices
+                <h1 className={`${playfair.className} text-3xl font-black tracking-tight`}>
+                  <span className="text-black">Nepal</span>
+                  <span className="text-red-orange"> Voices</span>
                 </h1>
               </div>
-              <p className="text-xs text-blue-300 uppercase tracking-widest">
+              <p className="text-xs text-red-orange-subtle uppercase tracking-widest">
                 Trusted News from the Himalayas
               </p>
             </header>
@@ -511,8 +515,9 @@ export default async function HomePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
               {/* Brand Section */}
               <div className="lg:col-span-2">
-                <h3 className={`${playfair.className} text-xl font-bold mb-3 bg-gradient-to-r from-blue-300 to-red-400 bg-clip-text text-transparent`}>
-                  Nepal Voices
+                <h3 className={`${playfair.className} text-xl font-bold mb-3`}>
+                  <span className="text-black">Nepal</span>
+                  <span className="text-red-orange"> Voices</span>
                 </h3>
                 <p className="text-blue-300 mb-3 text-sm max-w-md">
                   Trusted news from the heart of the Himalayas. Delivering accurate, timely coverage of Nepal and the world.
