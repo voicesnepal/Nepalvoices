@@ -1,3 +1,5 @@
+
+
 @import "tailwindcss";
 
 @tailwind utilities;
@@ -20,6 +22,10 @@
   --header-bg: #1e293b;
   --nav-bg: #1e293b;
   --footer-bg: #1e3a8a; /* Navy Blue */
+  
+  /* Custom Red-Orange Color (70% orange + 30% red) */
+  --red-orange: #f35627; /* Mix of orange-500 (#f97316) and red-500 (#ef4444) */
+  --red-orange-subtle: #fb7a3a; /* Lighter version for subtitle */
 }
 
 /* === Nepal Mountain Background === */
@@ -311,6 +317,15 @@ body {
   font-weight: 400;
 }
 
+/* === Custom Red-Orange Colors (70% orange + 30% red) === */
+.text-red-orange {
+  color: var(--red-orange) !important; /* #f35627 - Rich red-orange mix */
+}
+
+.text-red-orange-subtle {
+  color: var(--red-orange-subtle) !important; /* #fb7a3a - Lighter red-orange */
+}
+
 /* === Nepal Color Scheme Text Colors === */
 
 /* Navy Blue Text - Primary */
@@ -351,12 +366,16 @@ body {
   color: #fecaca !important; /* Very Light Red */
 }
 
-/* Orange Text Colors */
+/* Orange Text Colors - Enhanced for Visibility */
 .text-orange-500 {
-  color: #fb923c !important; /* Light Orange */
+  color: #f97316 !important; /* Prominent Orange */
 }
 
 .text-orange-400 {
+  color: #fb923c !important; /* Light Orange */
+}
+
+.text-orange-300 {
   color: #fdba74 !important; /* Very Light Orange */
 }
 
@@ -371,6 +390,11 @@ body {
 
 .text-gray-700 {
   color: #e5e7eb !important; /* Off White */
+}
+
+/* Black Text - Ensure visibility */
+.text-black {
+  color: #000000 !important; /* Pure Black */
 }
 
 /* === Background Colors === */
