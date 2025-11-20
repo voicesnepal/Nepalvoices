@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 
-const API_URL =
-  process.env.API_URL || "https://news.nepalvoices.com/news/graphql";
+const API_URL = process.env.API_URL || "https://news.nepalvoices.com/news/graphql";
+
+interface FeaturedImageNode {
+  sourceUrl: string;
+  altText: string;
+}
 
 interface Post {
   id: string;
@@ -12,22 +16,33 @@ interface Post {
   link: string;
   date: string;
   content: string | null;
+  excerpt?: string | null;
+  featuredImage?: {
+    node: FeaturedImageNode;
+  } | null;
 }
 
 interface PostsResponse {
-  data: {
-    posts: {
+  data?: {
+    posts?: {
       edges: Array<{
         node: Post;
       }>;
     };
   };
+  errors?: Array<{
+    message: string;
+  }>;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const page = parseInt(searchParams.get('page') || '1');
+  const perPage = parseInt(searchParams.get('per_page') || '12');
+
   const query = `
-    query GetPosts {
-      posts(first: 10) {
+    query GetPosts($first: Int!, $after: String) {
+      posts(first: $first, after: $after, where: {orderby: {field: DATE, order: DESC}}) {
         edges {
           node {
             id
@@ -38,21 +53,40 @@ export async function GET() {
             link
             date
             content
+            excerpt
+            featuredImage {
+              node {
+                sourceUrl
+                altText
+              }
+            }
           }
+        }
+        pageInfo {
+          hasNextPage
+          endCursor
         }
       }
     }
   `;
+
+  const variables = {
+    first: perPage,
+    after: null
+  };
 
   try {
     const response = await fetch(API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Accept: "application/json",
+        "Accept": "application/json",
       },
-      body: JSON.stringify({ query }),
-      cache: "no-store",
+      body: JSON.stringify({ 
+        query,
+        variables 
+      }),
+      next: { revalidate: 60 }
     });
 
     if (!response.ok) {
@@ -66,7 +100,15 @@ export async function GET() {
 
     const json: PostsResponse = await response.json();
 
-    if (!json.data || !json.data.posts) {
+    if (json.errors && json.errors.length > 0) {
+      console.error("GraphQL Errors:", json.errors);
+      return NextResponse.json(
+        { error: "GraphQL query failed", details: json.errors },
+        { status: 500 },
+      );
+    }
+
+    if (!json.data?.posts?.edges) {
       console.error("Invalid response structure:", json);
       return NextResponse.json(
         { error: "Invalid response structure" },
@@ -74,8 +116,28 @@ export async function GET() {
       );
     }
 
-    const posts = json.data.posts.edges.map((edge) => edge.node);
+    // Transform the posts to include the image URL directly
+    const posts = json.data.posts.edges.map((edge) => ({
+      id: edge.node.id,
+      uri: edge.node.uri,
+      title: edge.node.title,
+      slug: edge.node.slug,
+      status: edge.node.status,
+      link: edge.node.link,
+      date: edge.node.date,
+      content: edge.node.content,
+      excerpt: edge.node.excerpt || null,
+      featuredImage: edge.node.featuredImage?.node?.sourceUrl || null
+    }));
+
+    console.log(`Transformed ${posts.length} posts with images:`, posts.map(p => ({
+      title: p.title,
+      hasImage: !!p.featuredImage,
+      imageUrl: p.featuredImage
+    })));
+
     return NextResponse.json(posts);
+
   } catch (error) {
     console.error("Error fetching posts:", error);
     return NextResponse.json(
