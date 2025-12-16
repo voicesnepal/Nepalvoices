@@ -215,8 +215,4 @@ export async function fetchPostsWithImages(first: number = 10): Promise<Array<Po
 // Simple version for direct use in components
 export async function getPostsForHomepage() {
   return await fetchPostsWithImages(12);
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 949661cb666283cf1ad0b1a8f6db0584c298b751
