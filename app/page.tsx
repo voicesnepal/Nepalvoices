@@ -137,7 +137,7 @@ export default async function HomePage() {
           <div className="text-center">
             <h1 className="text-3xl md:text-4xl font-bold mb-4">
               <span className="text-nepal-black">Nepal</span>
-              <span className="text-[#E93B32]"> Voices</span>
+              <span className="text-nepal-orange"> Voices</span>
             </h1>
             <p className="text-gray-600">Unable to load news content. Please check the console for errors.</p>
           </div>
@@ -154,7 +154,7 @@ export default async function HomePage() {
   const latestPosts = initialPosts.slice(10);
 
   return (
-    <div className={`${inter.className} min-h-screen text-[#000000] overflow-x-hidden w-full gradient-white-to-orange`}>
+    <div className={`${inter.className} min-h-screen text-nepal-black overflow-x-hidden w-full gradient-white-to-orange`}>
       <Header />
       <div className="pt-32 md:pt-48 lg:pt-64"></div>
       <main className="w-full">
@@ -176,8 +176,8 @@ export default async function HomePage() {
                         isFeatured={true}
                       />
                     </div>
-                    <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 lg:p-12 z-10 bg-gradient-to-t from-[#000000]/90 via-[#000000]/50 to-transparent">
-                      <span className="bg-[#E93B32] text-white px-5 py-2 md:px-7 md:py-3 rounded-lg text-sm md:text-base font-bold uppercase tracking-wide inline-block mb-5 md:mb-7 shadow-lg">
+                    <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 lg:p-12 z-10 bg-linear-to-t from-nepal-black/90 via-nepal-black/50 to-transparent">
+                      <span className="bg-nepal-orange text-white px-5 py-2 md:px-7 md:py-3 rounded-lg text-sm md:text-base font-bold uppercase tracking-wide inline-block mb-5 md:mb-7 shadow-lg">
                         Featured Story
                       </span>
                       <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-bold text-white mb-5 md:mb-7 lg:mb-9 leading-tight">
@@ -199,7 +199,7 @@ export default async function HomePage() {
                     className="group cursor-pointer bg-white rounded-xl md:rounded-2xl shadow-lg md:shadow-xl hover:shadow-xl md:hover:shadow-2xl transition-all duration-300 border-2 border-gray-300 overflow-hidden w-full block p-6 md:p-7 lg:p-8"
                   >
                     <div className="flex flex-col h-full">
-                      <div className="flex-shrink-0 w-full h-40 md:h-44 lg:h-52 bg-gray-100 overflow-hidden">
+                      <div className="shrink-0 w-full h-40 md:h-44 lg:h-52 bg-gray-100 overflow-hidden">
                         <NewsImage 
                           post={post}
                           images={post.images}
@@ -209,7 +209,8 @@ export default async function HomePage() {
                       </div>
                       <div className="flex-1 min-w-0 p-5 md:p-6 lg:p-7 flex flex-col">
                         <div className="space-y-3 md:space-y-4">
-                          <h3 className="font-bold text-lg md:text-xl leading-tight group-hover:text-[#E93B32] transition-colors duration-300 line-clamp-2 md:line-clamp-3">
+                          <h3 className="font-bold text-lg md:text-xl leading-tight transition-colors duration-300 line-clamp-2 md:line-clamp-3 group-hover:bg-linear-to-r group-hover:from-[#CC0001] group-hover:to-[#004AAD] group-hover:text-transparent group-hover:bg-clip-text">
+
                             {getCleanTitle(post.title)}
                           </h3>
                           <p className="text-gray-600 text-sm md:text-base leading-relaxed line-clamp-2 md:line-clamp-3">
@@ -230,8 +231,8 @@ export default async function HomePage() {
         {trendingPosts.length > 0 && (
           <section className="w-full">
             <div className="w-full max-w-[1920px] mx-auto px-mobile-safe">
-              <div className="flex items-center mb-6 md:mb-8 border-b-4 border-[#E93B32] pb-3 md:pb-4">
-                <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-[#000000]">
+              <div className="flex items-center mb-6 md:mb-8 border-b-4 border-nepal-orange pb-3 md:pb-4">
+                <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-nepal-black">
                   Trending Now
                 </h2>
               </div>
@@ -244,7 +245,7 @@ export default async function HomePage() {
                     <a 
                       key={post.id} 
                       href={getPostUrl(post)}
-                      className="group cursor-pointer bg-white rounded-xl md:rounded-2xl shadow-lg md:shadow-xl hover:shadow-xl md:hover:shadow-2xl transition-all duration-300 border-2 border-gray-300 flex-shrink-0 w-76 md:w-84 lg:w-100 min-w-76 md:min-w-84 lg:min-w-100 overflow-hidden flex flex-col p-6 md:p-7 lg:p-8"
+                      className="group cursor-pointer bg-white rounded-xl md:rounded-2xl shadow-lg md:shadow-xl hover:shadow-xl md:hover:shadow-2xl transition-all duration-300 border-2 border-gray-300 shrink-0 w-76 md:w-84 lg:w-100 min-w-76 md:min-w-84 lg:min-w-100 overflow-hidden flex flex-col p-6 md:p-7 lg:p-8"
                     >
                       <div className="relative w-full h-52 md:h-60 lg:h-68 bg-gray-100 overflow-hidden">
                         <NewsImage 
@@ -255,7 +256,8 @@ export default async function HomePage() {
                         />
                       </div>
                       <div className="p-5 md:p-6 flex flex-col">
-                        <h3 className="font-bold text-base md:text-lg leading-tight group-hover:text-[#E93B32] transition-colors duration-300 line-clamp-2 mb-3 md:mb-4">
+                        <h3 className="font-bold text-base md:text-lg leading-tight transition-colors duration-300 line-clamp-2 mb-3 md:mb-4 group-hover:bg-linear-to-r group-hover:from-[#CC0001] group-hover:to-[#004AAD] group-hover:text-transparent group-hover:bg-clip-text">
+
                           {getCleanTitle(post.title)}
                         </h3>
                         <p className="text-gray-600 text-sm leading-relaxed line-clamp-2 md:line-clamp-3">
@@ -266,8 +268,8 @@ export default async function HomePage() {
                   ))}
                 </div>
                 
-                <div className="absolute top-0 right-0 w-8 md:w-12 lg:w-16 h-full bg-gradient-to-l from-white to-transparent pointer-events-none"></div>
-                <div className="absolute top-0 left-0 w-8 md:w-12 lg:w-16 h-full bg-gradient-to-r from-white to-transparent pointer-events-none"></div>
+                <div className="absolute top-0 right-0 w-8 md:w-12 lg:w-16 h-full bg-linear-to-l from-white to-transparent pointer-events-none"></div>
+                <div className="absolute top-0 left-0 w-8 md:w-12 lg:w-16 h-full bg-linear-to-r from-white to-transparent pointer-events-none"></div>
               </div>
             </div>
           </section>
@@ -278,8 +280,8 @@ export default async function HomePage() {
         {latestPosts.length > 0 && (
           <section className="w-full">
             <div className="w-full max-w-[1920px] mx-auto px-mobile-safe">
-              <div className="flex items-center mb-6 md:mb-8 border-b-4 border-[#000000] pb-3 md:pb-4">
-                <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-[#000000]">
+              <div className="flex items-center mb-6 md:mb-8 border-b-4 border-nepal-black pb-3 md:pb-4">
+                <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-nepal-black">
                   Latest Stories
                 </h2>
               </div>
@@ -291,11 +293,12 @@ export default async function HomePage() {
                   <a 
                     key={post.id} 
                     href={getPostUrl(post)}
-                    className="group cursor-pointer bg-white rounded-xl md:rounded-2xl p-7 md:p-8 lg:p-9 shadow-lg md:shadow-xl hover:shadow-xl md:hover:shadow-2xl transition-all duration-300 border-2 border-gray-300 hover:border-[#E93B32]/50 w-full block"
+                    className="group cursor-pointer bg-white rounded-xl md:rounded-2xl p-7 md:p-8 lg:p-9 shadow-lg md:shadow-xl hover:shadow-xl md:hover:shadow-2xl transition-all duration-300 border-2 border-gray-300 hover:border-nepal-orange/50 w-full block"
                   >
                     <div className="flex gap-5 md:gap-6 lg:gap-7 w-full items-start">
                       <div className="flex-1 min-w-0 space-y-4 md:space-y-5">
-                        <h3 className="font-bold text-lg md:text-xl leading-tight group-hover:text-[#E93B32] transition-colors duration-300 line-clamp-2 md:line-clamp-3">
+                        <h3 className="font-bold text-base md:text-lg leading-tight transition-colors duration-300 line-clamp-2 mb-3 md:mb-4 group-hover:bg-linear-to-r group-hover:from-[#CC0001] group-hover:to-[#004AAD] group-hover:text-transparent group-hover:bg-clip-text">
+
                           {getCleanTitle(post.title)}
                         </h3>
                         <p className="text-gray-700 text-sm md:text-base leading-relaxed line-clamp-2 md:line-clamp-3">
@@ -303,7 +306,7 @@ export default async function HomePage() {
                         </p>
                       </div>
                       
-                      <div className="flex-shrink-0 w-18 h-18 md:w-20 md:h-20 lg:w-22 lg:h-22 bg-gray-100 rounded-lg md:rounded-xl overflow-hidden shadow-md md:shadow-lg group-hover:shadow-xl md:group-hover:shadow-xl transition-shadow duration-300">
+                      <div className="shrink-0 w-18 h-18 md:w-20 md:h-20 lg:w-22 lg:h-22 bg-gray-100 rounded-lg md:rounded-xl overflow-hidden shadow-md md:shadow-lg group-hover:shadow-xl md:group-hover:shadow-xl transition-shadow duration-300">
                         <NewsImage 
                           post={post}
                           images={post.images}
