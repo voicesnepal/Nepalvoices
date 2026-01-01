@@ -7,6 +7,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const page = searchParams.get('page') || '1';
     
+    
     const query = `
       query GetPosts {
         posts(first: 50, where: {orderby: {field: DATE, order: DESC}}) {
@@ -32,6 +33,7 @@ export async function GET(request: Request) {
         }
       }
     `;
+  
 
     const response = await fetch(API_URL, {
       method: "POST",
@@ -41,6 +43,7 @@ export async function GET(request: Request) {
       },
       body: JSON.stringify({ query }),
     });
+
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
