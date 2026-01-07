@@ -1,0 +1,208 @@
+import React from "react";
+import { Inter } from "next/font/google";
+import Header from "../../components/Header";
+import Footer from "../../components/Footer";
+import NewsImage from "../../components/NewsImage";
+import { fetchPostBySlug } from "../../../lib/wordpress";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+});
+
+function decodeHtmlEntities(text: string | null): string {
+  if (!text) return "";
+
+  const decodedText = text
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'")
+    .replace(/&rsquo;/g, "'")
+    .replace(/&lsquo;/g, "'")
+    .replace(/&rdquo;/g, '"')
+    .replace(/&ldquo;/g, '"')
+    .replace(/&mdash;/g, "—")
+    .replace(/&ndash;/g, "–")
+    .replace(/&hellip;/g, "...");
+
+  return decodedText;
+}
+
+function getCleanTitle(title: string | null): string {
+  if (!title) return "Untitled Post";
+  const decodedTitle = decodeHtmlEntities(title);
+  return decodedTitle
+    .replace(/\b\d+\/\d+\b/g, "")
+    .replace(/\b\d+ of \d+\b/gi, "")
+    .replace(/\[[^\]]*\]/g, "")
+    .trim();
+}
+
+function extractImagesFromContent(content: string | null): string[] {
+  if (!content) return [];
+  const imageUrls: string[] = [];
+  const imgRegex = /<img[^>]+src="([^">]+)"/g;
+  let match;
+  while ((match = imgRegex.exec(content)) !== null) {
+    if (match[1]) {
+      let imageUrl = match[1];
+      if (imageUrl.startsWith("/")) {
+        imageUrl = `https://news.nepalvoices.com${imageUrl}`;
+      } else if (imageUrl.startsWith("//")) {
+        imageUrl = `https:${imageUrl}`;
+      } else if (!imageUrl.startsWith("http")) {
+        imageUrl = `https://news.nepalvoices.com/${imageUrl}`;
+      }
+      imageUrls.push(imageUrl);
+    }
+  }
+  return imageUrls;
+}
+
+export default async function NewsSlugPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+
+  const post = await fetchPostBySlug(id);
+
+  if (!post) {
+    return (
+      <div
+        className={`${inter.className} min-h-screen text-nepal-black w-full gradient-white-to-orange margin-auto `}
+      >
+        <Header />
+        <div className="pt-32 md:pt-48 lg:pt-64"></div>
+        <div className="flex items-center justify-center min-h-[60vh] w-full px-mobile-safe">
+          <div className="text-center">
+            <h1 className="text-3xl md:text-4xl font-bold mb-4">
+              <span className="text-nepal-black">Post Not Found</span>
+            </h1>
+            <p className="text-gray-600 mb-6">
+              The article you're looking for doesn't exist.
+            </p>
+            <a
+              href="/"
+              className="inline-block bg-nepal-orange text-white px-6 py-3 rounded-lg hover:bg-[#d32a2a] transition-all font-bold"
+            >
+              Go Back Home
+            </a>
+          </div>
+        </div>
+        <div className="h-24 bg-transparent"></div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const images = extractImagesFromContent(post.content);
+  const featuredImageUrl = post.featuredImage?.node?.sourceUrl || null;
+
+  // Format date
+  const formattedDate = new Date(post.date).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  return (
+    <div
+      className={`${inter.className} min-h-screen text-nepal-black w-full gradient-white-to-orange`}
+    >
+      <Header />
+      <div className="pt-32 md:pt-48 lg:pt-64"></div>
+
+      <main className="w-full pt-(--header-height) ">
+        {/* Full Width Featured Image */}
+        {featuredImageUrl && (
+          <div className=" w-full mb-8 md:mb-12">
+            <div className="relative w-full h-64 md:h-96 lg:h-[500px] xl:h-[600px] overflow-hidden">
+              <NewsImage
+                post={{
+                  id: post.id,
+                  title: post.title,
+                  featuredImage: featuredImageUrl,
+                  content: post.content,
+                  images: images,
+                }}
+                images={images}
+                className="w-full h-full object-cover"
+                fallbackGradient="bg-gradient-to-br from-gray-200 to-gray-300"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Centered Article Content */}
+        <article className="w-full max-w-7xl mx-auto px-mobile-safe">
+          {/* Article Header */}
+          <header className="mb-8 md:mb-12">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 md:mb-6 leading-tight text-nepal-black">
+              {getCleanTitle(post.title)}
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-3 md:gap-4 text-gray-600 text-sm md:text-base">
+              <time dateTime={post.date} className="font-medium">
+                {formattedDate}
+              </time>
+              {post.excerpt && (
+                <>
+                  <span>•</span>
+                  <p className="text-gray-700 italic line-clamp-2">
+                    {decodeHtmlEntities(post.excerpt)
+                      .replace(/<[^>]*>/g, "")
+                      .substring(0, 150)}
+                    ...
+                  </p>
+                </>
+              )}
+            </div>
+          </header>
+
+          {/* Article Content */}
+          <div
+            className="mb-12 md:mb-16 prose prose-lg max-w-none text-gray-800"
+            dangerouslySetInnerHTML={{
+              __html: post.content || "<p>No content available.</p>",
+            }}
+            style={{
+              lineHeight: "1.8",
+              fontSize: "1.125rem",
+            }}
+          />
+
+          {/* Back to Home Link */}
+          <div className="mb-12 md:mb-16 pt-8 border-t border-gray-300">
+            <a
+              href="/"
+              className="inline-flex items-center gap-2 text-nepal-orange hover:text-[#d32a2a] font-semibold transition-colors duration-300"
+            >
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                />
+              </svg>
+              Back to Home
+            </a>
+          </div>
+        </article>
+      </main>
+
+      <div className="h-16 md:h-20 lg:h-24 bg-transparent"></div>
+      <Footer />
+    </div>
+  );
+}

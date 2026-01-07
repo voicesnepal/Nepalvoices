@@ -1,4 +1,5 @@
-const API_URL = process.env.API_URL || "https://news.nepalvoices.com/news/graphql";
+const API_URL =
+  process.env.API_URL || "https://news.nepalvoices.com/news/graphql";
 
 export interface FeaturedImage {
   sourceUrl: string;
@@ -39,8 +40,8 @@ export interface PostsResponse {
 
 // Main function to fetch posts
 export async function fetchPosts(first: number = 10): Promise<Post[]> {
-  console.log('🔄 Fetching posts from WordPress...');
-  
+  console.log(" Fetching posts from WordPress...");
+
   const query = `
     query GetPosts {
       posts(first: ${first}, where: {orderby: {field: DATE, order: DESC}}) {
@@ -86,102 +87,108 @@ export async function fetchPosts(first: number = 10): Promise<Post[]> {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error(`❌ HTTP Error: ${response.status}: ${errorText}`);
-      throw new Error(`Failed to fetch posts: ${response.status} ${response.statusText}`);
+      console.error(` HTTP Error: ${response.status}: ${errorText}`);
+      throw new Error(
+        `Failed to fetch posts: ${response.status} ${response.statusText}`
+      );
     }
 
     const json: PostsResponse = await response.json();
 
     // Check for GraphQL errors
     if (json.errors && json.errors.length > 0) {
-      console.error("❌ GraphQL Errors:", json.errors);
+      console.error("GraphQL Errors:", json.errors);
       throw new Error(`GraphQL query failed: ${json.errors[0].message}`);
     }
 
     if (!json.data?.posts?.edges) {
-      console.error("❌ Invalid response structure:", json);
+      console.error("Invalid response structure:", json);
       return [];
     }
 
     const posts = json.data.posts.edges.map((edge) => {
       const post = edge.node;
-      
+
       // Ensure featured image URLs are absolute
       if (post.featuredImage?.node?.sourceUrl) {
         let imageUrl = post.featuredImage.node.sourceUrl;
-        if (imageUrl.startsWith('/')) {
+        if (imageUrl.startsWith("/")) {
           imageUrl = `https://news.nepalvoices.com${imageUrl}`;
           post.featuredImage.node.sourceUrl = imageUrl;
         }
       }
-      
+
       return post;
     });
 
-    console.log(`✅ Successfully fetched ${posts.length} posts`);
-    
+    console.log(`Successfully fetched ${posts.length} posts`);
+
     // Debug: Log image information
     posts.forEach((post, index) => {
-      console.log(`📄 Post ${index + 1}:`, {
-        title: post.title?.substring(0, 30) + '...',
+      console.log(`Post ${index + 1}:`, {
+        title: post.title?.substring(0, 30) + "...",
         hasFeaturedImage: !!post.featuredImage?.node,
-        imageUrl: post.featuredImage?.node?.sourceUrl || 'No image'
+        imageUrl: post.featuredImage?.node?.sourceUrl || "No image",
       });
     });
 
     return posts;
   } catch (error) {
-    console.error("💥 Error fetching posts:", error);
+    console.error("Error fetching posts:", error);
     return [];
   }
 }
 
 // Helper function to extract the first image from post content as fallback
-export function extractFirstImageFromContent(content: string | null): string | null {
+export function extractFirstImageFromContent(
+  content: string | null
+): string | null {
   if (!content) return null;
-  
+
   try {
     // Multiple patterns to catch different image formats
     const patterns = [
       /<img[^>]+src="([^">]+)"/i,
       /src="([^"]+\.(jpg|jpeg|png|gif|webp)[^"]*)"/i,
-      /data-src="([^">]+)"/i
+      /data-src="([^">]+)"/i,
     ];
 
     for (const pattern of patterns) {
       const match = pattern.exec(content);
       if (match && match[1]) {
         let imageUrl = match[1];
-        
+
         // Convert to absolute URL if relative
-        if (imageUrl.startsWith('/')) {
+        if (imageUrl.startsWith("/")) {
           imageUrl = `https://news.nepalvoices.com${imageUrl}`;
-        } else if (imageUrl.startsWith('//')) {
+        } else if (imageUrl.startsWith("//")) {
           imageUrl = `https:${imageUrl}`;
-        } else if (!imageUrl.startsWith('http')) {
+        } else if (!imageUrl.startsWith("http")) {
           imageUrl = `https://news.nepalvoices.com/${imageUrl}`;
         }
-        
-        console.log('🖼️ Extracted image from content:', imageUrl);
+
+        console.log("Extracted image from content:", imageUrl);
         return imageUrl;
       }
     }
   } catch (error) {
-    console.error('Error extracting image from content:', error);
+    console.error("Error extracting image from content:", error);
   }
-  
+
   return null;
 }
 
 // Enhanced version that includes image fallback
-export async function fetchPostsWithImages(first: number = 10): Promise<Array<Post & { imageUrl: string | null }>> {
+export async function fetchPostsWithImages(
+  first: number = 10
+): Promise<Array<Post & { imageUrl: string | null }>> {
   try {
     const posts = await fetchPosts(first);
-    
+
     // Transform posts to include a reliable image URL
     const postsWithImages = posts.map((post) => {
       let imageUrl = null;
-      
+
       // Priority 1: Use featured image
       if (post.featuredImage?.node?.sourceUrl) {
         imageUrl = post.featuredImage.node.sourceUrl;
@@ -190,24 +197,28 @@ export async function fetchPostsWithImages(first: number = 10): Promise<Array<Po
       else if (post.content) {
         imageUrl = extractFirstImageFromContent(post.content);
       }
-      
+
       return {
         ...post,
-        imageUrl
+        imageUrl,
       };
     });
 
-    console.log('✅ Posts with processed images:');
+    console.log("Posts with processed images:");
     postsWithImages.forEach((post, index) => {
-      console.log(`   ${index + 1}. "${post.title}" - Image: ${post.imageUrl ? '✅' : '❌'}`);
+      console.log(
+        `   ${index + 1}. "${post.title}" - Image: ${
+          post.imageUrl ? "✅" : "❌"
+        }`
+      );
       if (post.imageUrl) {
-        console.log(`      📸 ${post.imageUrl}`);
+        console.log(`${post.imageUrl}`);
       }
     });
 
     return postsWithImages;
   } catch (error) {
-    console.error('💥 Error fetching posts with images:', error);
+    console.error(" Error fetching posts with images:", error);
     return [];
   }
 }
@@ -215,4 +226,97 @@ export async function fetchPostsWithImages(first: number = 10): Promise<Array<Po
 // Simple version for direct use in components
 export async function getPostsForHomepage() {
   return await fetchPostsWithImages(12);
+}
+
+export async function fetchPostBySlug(slug: string): Promise<Post | null> {
+  console.log(`Fetching post with slug: ${slug}...`);
+
+  // Escape the slug to prevent GraphQL injection issues
+  const escapedSlug = slug
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, "")
+    .replace(/\r/g, "");
+
+  const query = `
+    query GetPostBySlug {
+      postBy(slug: "${escapedSlug}") {
+        id
+        uri
+        title(format: RENDERED)
+        slug
+        status
+        link
+        date
+        content(format: RENDERED)
+        excerpt(format: RENDERED)
+        featuredImage {
+          node {
+            sourceUrl
+            altText
+            mediaDetails {
+              width
+              height
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ query }),
+      next: {
+        revalidate: 300,
+      },
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(` HTTP Error: ${response.status}: ${errorText}`);
+      throw new Error(
+        `Failed to fetch post: ${response.status} ${response.statusText}`
+      );
+    }
+
+    const json: {
+      data?: { postBy: Post | null };
+      errors?: Array<{ message: string }>;
+    } = await response.json();
+
+    // Check for GraphQL errors
+    if (json.errors && json.errors.length > 0) {
+      console.error(" GraphQL Errors:", json.errors);
+      throw new Error(`GraphQL query failed: ${json.errors[0].message}`);
+    }
+
+    if (!json.data?.postBy) {
+      console.log(` No post found with slug: ${slug}`);
+      return null;
+    }
+
+    const post = json.data.postBy;
+
+    // Ensure featured image URLs are absolute
+    if (post.featuredImage?.node?.sourceUrl) {
+      let imageUrl = post.featuredImage.node.sourceUrl;
+      if (imageUrl.startsWith("/")) {
+        imageUrl = `https://news.nepalvoices.com${imageUrl}`;
+        post.featuredImage.node.sourceUrl = imageUrl;
+      }
+    }
+
+    console.log(
+      `Successfully fetched post: ${post.title?.substring(0, 30)}...`
+    );
+    return post;
+  } catch (error) {
+    console.error(" Error fetching post by slug:", error);
+    return null;
+  }
 }
