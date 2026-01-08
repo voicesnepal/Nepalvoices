@@ -156,7 +156,7 @@ export default async function HomePage() {
   return (
     <div className={`${inter.className} min-h-screen text-nepal-black overflow-x-hidden w-full gradient-white-to-orange`}>
       <Header />
-      <div className="pt-32 md:pt-48 lg:pt-64"></div>
+      <div className="pt-14 lg:pt-18"></div>
       <main className="w-full">
         <div className="h-8 md:h-12 lg:h-20 bg-transparent"></div>
 
