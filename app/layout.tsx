@@ -39,8 +39,8 @@ export default function RootLayout({
       >
         {children}
 
-        {/* Summary Button - fixed across all pages */}
-        <div className="fixed bottom-10 right-12 z-50 group">
+        {/* Summary Button*/}
+        <div className="fixed bottom-3 right-4         sm:bottom-10 sm:right-12 z-50 group">
           <button className="h-[52px] w-[52px] rounded-full bg-linear-to-r from-[#CC0001] to-[#004AAD] flex items-center justify-center shadow-lg cursor-pointer">
             <SummaryLogo />
           </button>
@@ -49,6 +49,7 @@ export default function RootLayout({
             Summarize News
           </span>
         </div>
+
       </body>
     </html>
   );
