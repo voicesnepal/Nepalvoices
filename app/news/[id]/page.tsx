@@ -1,5 +1,4 @@
 import { Inter } from "next/font/google";
-import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import NewsImage from "../../components/NewsImage";
 import { fetchPostBySlug } from "../../../lib/wordpress";
@@ -75,7 +74,6 @@ export default async function NewsSlugPage({
       <div
         className={`${inter.className} min-h-screen text-nepal-black w-full gradient-white-to-orange margin-auto `}
       >
-        <Header />
         <div className="pt-32 md:pt-48 lg:pt-64"></div>
         <div className="flex items-center justify-center min-h-[60vh] w-full px-mobile-safe">
           <div className="text-center">
@@ -113,7 +111,6 @@ export default async function NewsSlugPage({
     <div
       className={`${inter.className} min-h-screen text-nepal-black w-full border-2 border-blue-200 gradient-white-to-orange`}
     >
-      <Header />
       <div className="pt-14 lg:pt-18"></div>
 
       <main className="w-full  flex items-center justify-center "   style={{ paddingTop: "var(--header-height)" }}
@@ -179,7 +176,7 @@ export default async function NewsSlugPage({
 
 
           <div>
-            
+
           </div>
           </div>
           
