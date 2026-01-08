@@ -1,4 +1,3 @@
-import React from "react";
 import { Inter } from "next/font/google";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
@@ -112,16 +111,17 @@ export default async function NewsSlugPage({
 
   return (
     <div
-      className={`${inter.className} min-h-screen text-nepal-black w-full gradient-white-to-orange`}
+      className={`${inter.className} min-h-screen text-nepal-black w-full border-2 border-blue-200 gradient-white-to-orange`}
     >
       <Header />
-      <div className="pt-32 md:pt-48 lg:pt-64"></div>
+      <div className="pt-14 lg:pt-18"></div>
 
-      <main className="w-full pt-(--header-height) ">
+      <main className="w-full  flex items-center justify-center "   style={{ paddingTop: "var(--header-height)" }}
+      >
         {/* Full Width Featured Image */}
         {featuredImageUrl && (
           <div className=" w-full mb-8 md:mb-12">
-            <div className="relative w-full h-64 md:h-96 lg:h-[500px] xl:h-[600px] overflow-hidden">
+            <div className="\ w-full h-64 md:h-96 lg:h-[500px] xl:h-[600px] overflow-hidden">
               <NewsImage
                 post={{
                   id: post.id,
@@ -139,14 +139,14 @@ export default async function NewsSlugPage({
         )}
 
         {/* Centered Article Content */}
-        <article className="w-full max-w-7xl mx-auto px-mobile-safe">
+        <article className="w-full max-w-[1500px] mx-auto px-mobile-safe flex  flex-col gap-8">
           {/* Article Header */}
-          <header className="mb-8 md:mb-12">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 md:mb-6 leading-tight text-nepal-black">
+          <header className=" flex flex-col gap-2 justify-center items-center ">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight text-nepal-black">
               {getCleanTitle(post.title)}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-3 md:gap-4 text-gray-600 text-sm md:text-base">
+            <div className="flex flex-wrap items-center gap-3 md:gap-4 text-gray-600 text-sm md:text-base ">
               <time dateTime={post.date} className="font-medium">
                 {formattedDate}
               </time>
@@ -165,8 +165,9 @@ export default async function NewsSlugPage({
           </header>
 
           {/* Article Content */}
+          <div>
           <div
-            className="mb-12 md:mb-16 prose prose-lg max-w-none text-gray-800"
+            className=" gap-3 items-center justify-center prose prose-lg max-w-none text-gray-800"
             dangerouslySetInnerHTML={{
               __html: post.content || "<p>No content available.</p>",
             }}
@@ -176,8 +177,15 @@ export default async function NewsSlugPage({
             }}
           />
 
+
+          <div>
+            
+          </div>
+          </div>
+          
+
           {/* Back to Home Link */}
-          <div className="mb-12 md:mb-16 pt-8 border-t border-gray-300">
+          <div className="  border-t border-gray-300">
             <a
               href="/"
               className="inline-flex items-center gap-2 text-nepal-orange hover:text-[#d32a2a] font-semibold transition-colors duration-300"

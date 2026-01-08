@@ -107,6 +107,22 @@
   }
 }
 
+:root {
+  --header-height: 100px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-height: 100px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-height: 130px;
+  }
+}
+
 /* ============================
    Line clamp utilities (fixed)
    ============================ */
@@ -205,7 +221,7 @@
    ============================ */
 * {
   box-sizing: border-box;
-  padding: 0;
+  /* padding: 0; */     /* This overwrites all the padding done */
   margin: 0;
 }
 
