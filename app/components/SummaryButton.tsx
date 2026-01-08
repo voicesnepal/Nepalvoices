@@ -48,7 +48,7 @@ export default function SummaryButton() {
   return (
     <>
       {/* Floating Button */}
-      <div className="fixed bottom-3 right-1 sm:bottom-10 sm:right-12 z-40">
+      <div className="fixed bottom-3 right-3 sm:bottom-10 sm:right-12 z-40">
         <div
           onClick={handleSummarize}
           className={`flex items-center overflow-hidden rounded-full shadow-lg cursor-pointer transition-all duration-300
