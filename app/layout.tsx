@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
+import SummaryButton from "./components/SummaryButton";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,7 +14,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Add Inter font for better compatibility with your page.tsx
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -29,17 +29,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased bg-white text-black`}
-        suppressHydrationWarning
       >
-        <Header/>
+        <Header />
         {children}
+        <SummaryButton />
       </body>
     </html>
   );

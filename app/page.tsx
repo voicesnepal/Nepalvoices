@@ -1,9 +1,10 @@
 import React from "react";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import NewsImage from "./components/NewsImage";
-import Footer from "./components/Footer";
-import { fetchHomePagePosts, Post as WordPressPost } from "@/lib/wordpress";
+import NewsImage from './components/NewsImage';
+import Footer from './components/Footer';
+import SummaryLogo from "./components/SummaryLogo";
+import { fetchHomePagePosts, Post as WordPressPost } from "@/lib/wordpress"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -376,7 +377,10 @@ export default async function HomePage() {
           </section>
         )}
 
-        <div className="h-16 md:h-20 lg:h-24 bg-transparent"></div>
+  
+
+        <div className="h-16 md:h-12 lg:h-24 bg-transparent"></div>
+        
       </main>
       <Footer />
     </div>
