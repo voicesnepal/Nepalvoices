@@ -123,7 +123,7 @@ export default async function CategoryPage({
   // If no posts, show fallback message
   if (posts.length === 0) {
     return (
-      <div className={`${inter.className} min-h-screen bg-white text-[#000000] w-full`}>        
+      <div className={`${inter.className} min-h-screen bg-white text-nepal-black w-full`}>        
         <div className="pt-64"></div>
         
         <div className="flex items-center justify-center min-h-[60vh] w-full">
@@ -143,7 +143,7 @@ export default async function CategoryPage({
   }
 
   return (
-    <div className={`${inter.className} min-h-screen bg-white text-[#000000] overflow-x-hidden w-full`}>
+    <div className={`${inter.className} min-h-screen bg-white text-nepal-black overflow-x-hidden w-full`}>
       <div className="pt-64"></div>
 
       <main className="w-full">
