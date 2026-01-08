@@ -169,13 +169,16 @@ export default function Header() {
         {/* Logo and Nepali date/time */}
 
         <div className="flex items-center justify-center">
-        <Image src='/NVLOGO.png' width={80} height={80} alt="Logo"/>
+       
 
 <div className="flex flex-col items-center justify-between h-20">
+    <div className="flex items-center">
+    <Image src='/NVLOGO.png' width={50} height={50} alt="Logo"/>
     <h1 className={`${playfair.className} text-3xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-black tracking-tight`}>
     <span className="text-[#CC0001]">Nepal</span>
     <span className="text-[#004AAD]"> Voices</span>
   </h1>
+    </div>
   <NepaliDateTime />
 </div>
         </div>
