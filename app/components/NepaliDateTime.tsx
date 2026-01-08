@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import NepaliDate from "bikram-sambat-js";
 import { CalendarDays } from 'lucide-react';
 import { Clock4 } from 'lucide-react';
+import Clock from "./Clock";
 
 
 
@@ -80,14 +81,7 @@ export default function NepaliClock() {
   return (
     <div className="text-right flex items-center gap-2">
       <div className="  text-gray-800 flex gap-2 items-center"><CalendarDays size={18}/>{time.weekday},</div>
-      <div className="text-gray-600 flex flex-col md:flex-row md:gap-2">
-        <span>
-          {time.day} {time.month}, {time.year}
-        </span>
-        <span className="flex items-center gap-2">
-        <Clock4 size={18}/> {time.hours}:{time.minutes}:{time.seconds}
-        </span>
-      </div>
+      <Clock time={time}/>
     </div>
   );
 }

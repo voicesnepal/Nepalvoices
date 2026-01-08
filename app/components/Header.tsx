@@ -159,7 +159,7 @@ export default function Header() {
   return (
     <header className="bg-white border-b-4 border-nepal-orange fixed top-0 left-0 right-0 z-50 shadow-xl w-full">
       {/* TOP BAR */}
-      <div className="w-full px-4 sm:px-6 md:px-8 lg:px-12 pt-2 pb-1">
+      <div className="w-full px-4 sm:px-6 md:px-8 lg:px-12  pb-1">
         <div className="flex items-center justify-end gap-3 mb-4">
           <Link href={""} className="text-gray-600 hover:text-blue-600 transition-colors"><Facebook size={20} /></Link>
           <Link href={""} className="text-gray-600 hover:text-red-600 transition-colors"><Youtube size={20} /></Link>
@@ -169,7 +169,7 @@ export default function Header() {
         {/* Logo and Nepali date/time */}
 
         <div className="flex items-center justify-center">
-        <Image src='/NVLOGO.png' width={100} height={100} alt="Logo"/>
+        <Image src='/NVLOGO.png' width={80} height={80} alt="Logo"/>
 
 <div className="flex flex-col items-center justify-between h-20">
     <h1 className={`${playfair.className} text-3xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-black tracking-tight`}>
