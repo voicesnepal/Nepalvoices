@@ -4,6 +4,7 @@ import "./globals.css";
 import NewsImage from './components/NewsImage';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import SummaryLogo from "./components/SummaryLogo";
 
 const inter = Inter({ 
   subsets: ["latin"], 
@@ -210,7 +211,6 @@ export default async function HomePage() {
                       <div className="flex-1 min-w-0 p-5 md:p-6 lg:p-7 flex flex-col">
                         <div className="space-y-3 md:space-y-4">
                           <h3 className="font-bold text-lg md:text-xl leading-tight transition-colors duration-300 line-clamp-2 md:line-clamp-3 group-hover:bg-linear-to-r group-hover:from-[#CC0001] group-hover:to-[#004AAD] group-hover:text-transparent group-hover:bg-clip-text">
-
                             {getCleanTitle(post.title)}
                           </h3>
                           <p className="text-gray-600 text-sm md:text-base leading-relaxed line-clamp-2 md:line-clamp-3">
@@ -257,7 +257,6 @@ export default async function HomePage() {
                       </div>
                       <div className="p-5 md:p-6 flex flex-col">
                         <h3 className="font-bold text-base md:text-lg leading-tight transition-colors duration-300 line-clamp-2 mb-3 md:mb-4 group-hover:bg-linear-to-r group-hover:from-[#CC0001] group-hover:to-[#004AAD] group-hover:text-transparent group-hover:bg-clip-text">
-
                           {getCleanTitle(post.title)}
                         </h3>
                         <p className="text-gray-600 text-sm leading-relaxed line-clamp-2 md:line-clamp-3">
@@ -298,7 +297,6 @@ export default async function HomePage() {
                     <div className="flex gap-5 md:gap-6 lg:gap-7 w-full items-start">
                       <div className="flex-1 min-w-0 space-y-4 md:space-y-5">
                         <h3 className="font-bold text-base md:text-lg leading-tight transition-colors duration-300 line-clamp-2 mb-3 md:mb-4 group-hover:bg-linear-to-r group-hover:from-[#CC0001] group-hover:to-[#004AAD] group-hover:text-transparent group-hover:bg-clip-text">
-
                           {getCleanTitle(post.title)}
                         </h3>
                         <p className="text-gray-700 text-sm md:text-base leading-relaxed line-clamp-2 md:line-clamp-3">
@@ -322,7 +320,23 @@ export default async function HomePage() {
           </section>
         )}
 
-        <div className="h-16 md:h-20 lg:h-24 bg-transparent"></div>
+        {/* Summary Button  */}
+          <div className="fixed bottom-9.5 right-13 z-50 group">
+            <button className="h-[52px] w-[52px] rounded-full  bg-linear-to-r from-[#CC0001] to-[#004AAD] 
+            flex items-center justify-center shadow-lg cursor-pointer">
+            <SummaryLogo />
+            </button>
+
+  
+            <span className="absolute bottom-[-30px] left-1/2 transform -translate-x-1/2 w-max px-[5px] py-[5px] bg-black text-white text-lg rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                Summarize News
+                </span>
+
+          </div>
+
+
+        <div className="h-16 md:h-12 lg:h-24 bg-transparent"></div>
+        
       </main>
       <Footer />
     </div>
