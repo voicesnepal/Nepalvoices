@@ -320,20 +320,7 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* Summary Button  */}
-          <div className="fixed bottom-9.5 right-13 z-50 group">
-            <button className="h-[52px] w-[52px] rounded-full  bg-linear-to-r from-[#CC0001] to-[#004AAD] 
-            flex items-center justify-center shadow-lg cursor-pointer">
-            <SummaryLogo />
-            </button>
-
   
-            <span className="absolute bottom-[-30px] left-1/2 transform -translate-x-1/2 w-max px-[5px] py-[5px] bg-black text-white text-lg rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                Summarize News
-                </span>
-
-          </div>
-
 
         <div className="h-16 md:h-12 lg:h-24 bg-transparent"></div>
         

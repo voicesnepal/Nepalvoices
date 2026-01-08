@@ -124,7 +124,7 @@ export default async function CategoryPage({
   // If no posts, show fallback message
   if (posts.length === 0) {
     return (
-      <div className={`${inter.className} min-h-screen bg-white text-[#000000] w-full`}>
+      <div className={`${inter.className} min-h-screen bg-white text-nepal-black w-full`}>
         <Header />
         
         <div className="pt-64"></div>
@@ -132,7 +132,7 @@ export default async function CategoryPage({
         <div className="flex items-center justify-center min-h-[60vh] w-full">
           <div className="text-center">
             <h1 className="text-4xl font-bold mb-4">
-              <span className="text-[#000000]">{categoryName}</span>
+              <span className="text-nepal-black">{categoryName}</span>
             </h1>
             <p className="text-gray-600">No posts found in this category.</p>
           </div>
@@ -146,7 +146,7 @@ export default async function CategoryPage({
   }
 
   return (
-    <div className={`${inter.className} min-h-screen bg-white text-[#000000] overflow-x-hidden w-full`}>
+    <div className={`${inter.className} min-h-screen bg-white text-nepal-black overflow-x-hidden w-full`}>
       <Header />
 
       <div className="pt-64"></div>
@@ -156,8 +156,8 @@ export default async function CategoryPage({
         
         <section className="w-full">
           <div className="w-full max-w-[1920px] mx-auto px-8">
-            <div className="flex items-center mb-12 border-b-4 border-[#E93B32] pb-6">
-              <h1 className="text-4xl md:text-5xl font-bold text-[#000000]">
+            <div className="flex items-center mb-12 border-b-4 border-nepal-orange pb-6">
+              <h1 className="text-4xl md:text-5xl font-bold text-nepal-black">
                 {categoryName}
               </h1>
               <span className="ml-6 bg-gray-100 text-gray-600 px-4 py-2 rounded-lg text-lg">
@@ -178,7 +178,7 @@ export default async function CategoryPage({
                   href={post.link}
                   className="group cursor-pointer bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 border border-gray-100 overflow-hidden w-full block"
                 >
-                  <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
+                  <div className="relative aspect-4/3 bg-gray-100 overflow-hidden">
                     {post.featuredImage ? (
                       <img 
                         src={post.featuredImage} 
@@ -186,13 +186,13 @@ export default async function CategoryPage({
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
+                      <div className="w-full h-full bg-linear-to-br from-gray-200 to-gray-300 flex items-center justify-center">
                         <span className="text-gray-400 text-lg">No Image</span>
                       </div>
                     )}
                   </div>
                   <div className="p-6 space-y-3">
-                    <h3 className="font-bold text-xl leading-tight group-hover:text-[#E93B32] transition-colors duration-300 line-clamp-3">
+                    <h3 className="font-bold text-xl leading-tight group-hover:text-nepal-orange transition-colors duration-300 line-clamp-3">
                       {getCleanTitle(post.title)}
                     </h3>
                     <p className="text-gray-600 text-base leading-relaxed line-clamp-3">
