@@ -1,3 +1,5 @@
+import { HomePagePosts } from "./type";
+
 const API_URL =
   process.env.API_URL || "https://news.nepalvoices.com/news/graphql";
 
@@ -320,3 +322,164 @@ export async function fetchPostBySlug(slug: string): Promise<Post | null> {
     return null;
   }
 }
+
+
+export async function fetchHomePagePosts(): Promise<HomePagePosts> {
+  const query = `
+    query HomePagePosts {
+      featured: posts(
+        first: 1
+        where: { categoryName: "featured-news", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails {
+                width
+                height
+              }
+            }
+          }
+        }
+      }
+
+      politics: posts(
+        first: 6
+        where: { categoryName: "politics", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+
+      trending: posts(
+        first: 6
+        where: { categoryName: "politics", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+             society: posts(
+        first: 6
+        where: { categoryName: "समाज", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+
+      latest: posts(
+        first: 12
+        where: { categoryName: "latest-news", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query }),
+    next: { revalidate: 300 },
+  });
+
+  const json = await response.json();
+
+  if (json.errors) {
+    console.error("GraphQL errors:", json.errors);
+    throw new Error("Failed to fetch homepage posts");
+  }
+
+  const normalize = (posts: Post[]) =>
+    posts.map((post) => {
+      if (post.featuredImage?.node?.sourceUrl?.startsWith("/")) {
+        post.featuredImage.node.sourceUrl =
+          `https://news.nepalvoices.com${post.featuredImage.node.sourceUrl}`;
+      }
+      return post;
+    });
+
+  return {
+    featured: normalize(json.data.featured.nodes),
+    trending: normalize(json.data.politics.nodes), 
+    latest: normalize(json.data.latest.nodes),
+    politics: normalize(json.data.politics.nodes),
+    society: normalize(json.data.society.nodes)
+  };
+}
+
