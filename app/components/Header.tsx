@@ -7,6 +7,7 @@ import { House, X, Menu, ChevronDown, Facebook, Youtube } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Category } from "@/lib/type";
 import NepaliDateTime from "./NepaliDateTime";
+import Image from "next/image";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -166,13 +167,19 @@ export default function Header() {
         </div>
 
         {/* Logo and Nepali date/time */}
-        <div className="flex flex-col items-center justify-between h-20">
-          <h1 className={`${playfair.className} text-3xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-black tracking-tight`}>
-            <span className="text-[#CC0001]">Nepal</span>
-            <span className="text-[#004AAD]"> Voices</span>
-          </h1>
-          <NepaliDateTime />
+
+        <div className="flex items-center justify-center">
+        <Image src='/NVLOGO.png' width={100} height={100} alt="Logo"/>
+
+<div className="flex flex-col items-center justify-between h-20">
+    <h1 className={`${playfair.className} text-3xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-black tracking-tight`}>
+    <span className="text-[#CC0001]">Nepal</span>
+    <span className="text-[#004AAD]"> Voices</span>
+  </h1>
+  <NepaliDateTime />
+</div>
         </div>
+
       </div>
 
       {/* NAVBAR */}
