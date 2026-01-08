@@ -189,12 +189,12 @@ export default function NewsImage({
       
       {/* Enhanced gradient overlay - only for featured images */}
       {isFeatured && (
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-90"></div>
+        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/40 to-transparent opacity-90"></div>
       )}
       
       {/* Navigation dots */}
       {allImages.length > 1 && (
-        <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2 flex space-x-2 z-10">
+        <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2 flex space-x-2 z-10 ">
           {allImages.map((img, index) => (
             <button
               key={`dot-${index}-${img.substring(0, 10)}`}
