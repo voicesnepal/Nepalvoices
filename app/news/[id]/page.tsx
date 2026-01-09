@@ -1,3 +1,4 @@
+import SocialShareBar from "@/app/components/SocialShareBar";
 import { Inter } from "next/font/google";
 import Footer from "../../components/Footer";
 import NewsImage from "../../components/NewsImage";
@@ -94,7 +95,12 @@ export default async function NewsSlugPage({
             </a>
           </div>
         </div>
-        <div className="h-24 bg-transparent"></div>
+
+        <div className="h-24 bg-transparent "></div>
+
+        {/* Social Share Bar with fallback title */}
+        <SocialShareBar title="Nepal Voices News" />
+
         <Footer />
       </div>
     );
@@ -110,7 +116,6 @@ export default async function NewsSlugPage({
     (slug) => !metaCategorySlugs.includes(slug)
   );
 
-  // Prefer "real" topical categories (e.g. politics, society) over meta flags
   const selectedCategorySlug = nonMetaCategorySlugs[0] ?? categorySlugs[0];
 
   const relatedPosts: Post[] = selectedCategorySlug
@@ -120,7 +125,6 @@ export default async function NewsSlugPage({
   const images = extractImagesFromContent(post.content);
   const featuredImageUrl = post.featuredImage?.node?.sourceUrl || null;
 
-  // Format date
   const formattedDate = new Date(post.date).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
@@ -137,7 +141,6 @@ export default async function NewsSlugPage({
         className="w-full flex items-center justify-center"
         style={{ paddingTop: "var(--header-height)" }}
       >
-        {/* Full Width Featured Image */}
         {featuredImageUrl && (
           <div className=" w-full mb-8 md:mb-12">
             <div className="\ w-full h-64 md:h-96 lg:h-[500px] xl:h-[600px] overflow-hidden">
@@ -157,11 +160,9 @@ export default async function NewsSlugPage({
           </div>
         )}
 
-        {/* Centered Article Content */}
         <article className="w-full max-w-[1500px] mx-auto px-mobile-safe">
           <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,2fr)_minmax(320px,380px)] gap-10 items-start">
             <div className="flex flex-col gap-8">
-              {/* Article Header */}
               <header className="flex flex-col gap-3 justify-center items-center text-center">
                 <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight text-nepal-black">
                   {getCleanTitle(post.title)}
@@ -185,7 +186,6 @@ export default async function NewsSlugPage({
                 </div>
               </header>
 
-              {/* Article Content */}
               <div className="bg-white/90 rounded-2xl shadow-md border border-gray-100 p-6 md:p-8">
                 <div
                   className="prose prose-lg max-w-none text-gray-800"
@@ -199,7 +199,6 @@ export default async function NewsSlugPage({
                 />
               </div>
 
-              {/* Back to Home Link */}
               <div className="border-t border-gray-300 pt-4">
                 <a
                   href="/"
@@ -306,9 +305,17 @@ export default async function NewsSlugPage({
             </aside>
           </div>
         </article>
+        
+        {/* Social Share Bar - configurable placement */}
+        <div className="fixed top-[calc(var(--header-height)+10rem)] left-2 z-50">
+        <SocialShareBar title={getCleanTitle(post.title)} />
+        </div>
+
       </main>
 
+      {/* Spacer */}
       <div className="h-16 md:h-20 lg:h-24 bg-transparent"></div>
+
       <Footer />
     </div>
   );
