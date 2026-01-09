@@ -1,5 +1,4 @@
 import { Inter } from "next/font/google";
-import Footer from "../../components/Footer";
 import NewsImage from "../../components/NewsImage";
 import {
   fetchPostBySlug,
@@ -96,7 +95,6 @@ export default async function NewsSlugPage({
           </div>
         </div>
         <div className="h-24 bg-transparent"></div>
-        <Footer />
       </div>
     );
   }
@@ -318,7 +316,6 @@ export default async function NewsSlugPage({
       </main>
 
       <div className="h-16 md:h-20 lg:h-24 bg-transparent"></div>
-      <Footer />
     </div>
   );
 }

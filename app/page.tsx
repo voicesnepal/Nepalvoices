@@ -2,8 +2,7 @@ import React from "react";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import NewsImage from './components/NewsImage';
-import Footer from './components/Footer';
-import SummaryLogo from "./components/SummaryLogo";
+
 import { fetchHomePagePosts, Post as WordPressPost } from "@/lib/wordpress"
 import BreakingNews from "./components/BreakingNews";
 
@@ -393,7 +392,6 @@ export default async function HomePage() {
         <div className="h-16 md:h-12 lg:h-24 bg-transparent"></div>
         
       </main>
-      <Footer />
     </div>
   );
 }

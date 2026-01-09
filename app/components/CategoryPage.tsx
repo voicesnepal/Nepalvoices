@@ -1,5 +1,4 @@
 import { Inter } from "next/font/google";
-import Footer from "./Footer";
 
 const inter = Inter({ 
   subsets: ["latin"], 
@@ -137,7 +136,6 @@ export default async function CategoryPage({
         
         <div className="h-24 bg-transparent"></div>
         
-        <Footer />
       </div>
     );
   }
@@ -210,7 +208,6 @@ export default async function CategoryPage({
         <div className="h-24 bg-transparent"></div>
       </main>
 
-      <Footer />
     </div>
   );
 }
