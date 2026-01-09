@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
+import Footer from "./components/Footer";
 import SummaryButton from "./components/SummaryButton";
 
 const geistSans = Geist({
@@ -22,9 +23,6 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Nepal Voices - Trusted News from Nepal",
   description: "Independent journalism and latest news from Nepal",
-  keywords: ["Nepal news", "Nepal voices", "news", "Nepal", "Himalayas"],
-  authors: [{ name: "Nepal Voices" }],
-  viewport: "width=device-width, initial-scale=1",
 };
 
 export default function RootLayout({
@@ -37,8 +35,16 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased bg-white text-black`}
       >
+        {/* FIXED HEADER */}
         <Header />
-        {children}
+
+        {/* CONTENT OFFSET FOR FIXED HEADER */}
+        <main className="pt-28 md:pt-32 lg:pt-36 min-h-screen">
+          {children}
+        </main>
+
+
+        {/* FLOATING SUMMARY BUTTON */}
         <SummaryButton />
       </body>
     </html>
