@@ -2,7 +2,7 @@ import React from "react";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import NewsImage from './components/NewsImage';
-
+import Footer from "./components/Footer";
 import { fetchHomePagePosts, Post as WordPressPost } from "@/lib/wordpress"
 import BreakingNews from "./components/BreakingNews";
 
