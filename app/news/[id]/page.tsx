@@ -307,7 +307,7 @@ export default async function NewsSlugPage({
         </article>
         
         {/* Social Share Bar - configurable placement */}
-        <div className="fixed top-[calc(var(--header-height)+10rem)] left-2 z-50">
+        <div className="fixed top-[calc(var(--header-height)+5.75rem)] left-2 z-50">
         <SocialShareBar title={getCleanTitle(post.title)} />
         </div>
 
