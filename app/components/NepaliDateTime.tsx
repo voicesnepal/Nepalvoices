@@ -79,8 +79,8 @@ export default function NepaliClock() {
   }, []);
 
   return (
-    <div className="text-right flex items-center gap-2">
-      <div className="  text-gray-800 flex gap-2 items-center"><CalendarDays size={18}/>{time.weekday},</div>
+    <div className=" flex justify-center items-center gap-2 pl-9 ">
+      <div className="ml  text-gray-800 flex gap-2 items-center"><CalendarDays size={18}/>{time.weekday},</div>
       <Clock time={time}/>
     </div>
   );

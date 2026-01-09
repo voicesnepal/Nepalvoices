@@ -1,7 +1,11 @@
 import { Inter } from "next/font/google";
 import Footer from "../../components/Footer";
 import NewsImage from "../../components/NewsImage";
-import { fetchPostBySlug } from "../../../lib/wordpress";
+import {
+  fetchPostBySlug,
+  fetchRelatedPosts,
+  Post,
+} from "../../../lib/wordpress";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -68,7 +72,6 @@ export default async function NewsSlugPage({
   const { id } = await params;
 
   const post = await fetchPostBySlug(id);
-
   if (!post) {
     return (
       <div
@@ -97,6 +100,11 @@ export default async function NewsSlugPage({
     );
   }
 
+  const category = post.categories?.nodes?.[0];
+  const relatedPosts: Post[] = category
+    ? await fetchRelatedPosts(category.slug as string, post.id)
+    : [];
+
   const images = extractImagesFromContent(post.content);
   const featuredImageUrl = post.featuredImage?.node?.sourceUrl || null;
 
@@ -111,9 +119,11 @@ export default async function NewsSlugPage({
     <div
       className={`${inter.className} min-h-screen text-nepal-black w-full border-2 border-blue-200 gradient-white-to-orange`}
     >
-      <div className="pt-14 lg:pt-18"></div>
+      <div className="pt-24 lg:pt-18"></div>
 
-      <main className="w-full  flex items-center justify-center "   style={{ paddingTop: "var(--header-height)" }}
+      <main
+        className="w-full flex items-center justify-center"
+        style={{ paddingTop: "var(--header-height)" }}
       >
         {/* Full Width Featured Image */}
         {featuredImageUrl && (
@@ -136,72 +146,152 @@ export default async function NewsSlugPage({
         )}
 
         {/* Centered Article Content */}
-        <article className="w-full max-w-[1500px] mx-auto px-mobile-safe flex  flex-col gap-8">
-          {/* Article Header */}
-          <header className=" flex flex-col gap-2 justify-center items-center ">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight text-nepal-black">
-              {getCleanTitle(post.title)}
-            </h1>
+        <article className="w-full max-w-[1500px] mx-auto px-mobile-safe">
+          <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,2fr)_minmax(320px,380px)] gap-10 items-start">
+            <div className="flex flex-col gap-8">
+              {/* Article Header */}
+              <header className="flex flex-col gap-3 justify-center items-center text-center">
+                <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight text-nepal-black">
+                  {getCleanTitle(post.title)}
+                </h1>
 
-            <div className="flex flex-wrap items-center gap-3 md:gap-4 text-gray-600 text-sm md:text-base ">
-              <time dateTime={post.date} className="font-medium">
-                {formattedDate}
-              </time>
-              {post.excerpt && (
-                <>
-                  <span>•</span>
-                  <p className="text-gray-700 italic line-clamp-2">
-                    {decodeHtmlEntities(post.excerpt)
-                      .replace(/<[^>]*>/g, "")
-                      .substring(0, 150)}
-                    ...
-                  </p>
-                </>
-              )}
-            </div>
-          </header>
+                <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4 text-gray-600 text-sm md:text-base">
+                  <time dateTime={post.date} className="font-medium">
+                    {formattedDate}
+                  </time>
+                  {post.excerpt && (
+                    <>
+                      <span>•</span>
+                      <p className="text-gray-700 italic line-clamp-2">
+                        {decodeHtmlEntities(post.excerpt)
+                          .replace(/<[^>]*>/g, "")
+                          .substring(0, 150)}
+                        ...
+                      </p>
+                    </>
+                  )}
+                </div>
+              </header>
 
-          {/* Article Content */}
-          <div>
-          <div
-            className=" gap-3 items-center justify-center prose prose-lg max-w-none text-gray-800"
-            dangerouslySetInnerHTML={{
-              __html: post.content || "<p>No content available.</p>",
-            }}
-            style={{
-              lineHeight: "1.8",
-              fontSize: "1.125rem",
-            }}
-          />
-
-
-          <div>
-
-          </div>
-          </div>
-          
-
-          {/* Back to Home Link */}
-          <div className="  border-t border-gray-300">
-            <a
-              href="/"
-              className="inline-flex items-center gap-2 text-nepal-orange hover:text-[#d32a2a] font-semibold transition-colors duration-300"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              {/* Article Content */}
+              <div className="bg-white/90 rounded-2xl shadow-md border border-gray-100 p-6 md:p-8">
+                <div
+                  className="prose prose-lg max-w-none text-gray-800"
+                  dangerouslySetInnerHTML={{
+                    __html: post.content || "<p>No content available.</p>",
+                  }}
+                  style={{
+                    lineHeight: "1.8",
+                    fontSize: "1.125rem",
+                  }}
                 />
-              </svg>
-              Back to Home
-            </a>
+              </div>
+
+              {/* Back to Home Link */}
+              <div className="border-t border-gray-300 pt-4">
+                <a
+                  href="/"
+                  className="inline-flex items-center gap-2 text-nepal-orange hover:text-[#d32a2a] font-semibold transition-colors duration-300"
+                >
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                    />
+                  </svg>
+                  Back to Home
+                </a>
+              </div>
+            </div>
+
+            <aside className="flex flex-col gap-6 w-full">
+              <div className="space-y-4">
+                <div className="rounded-xl border border-gray-200 bg-white shadow-sm p-4">
+                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
+                    Advertisement
+                  </div>
+                  <div className="aspect-4/5 w-full rounded-lg bg-linear-to-br from-gray-100 via-white to-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-sm">
+                    Ad space 300x380
+                  </div>
+                </div>
+                <div className="rounded-xl border border-gray-200 bg-white shadow-sm p-4">
+                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
+                    Sponsored
+                  </div>
+                  <div className="aspect-2/1 w-full rounded-lg bg-linear-to-br from-gray-100 via-white to-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-sm">
+                    Banner 728x90
+                  </div>
+                </div>
+              </div>
+
+              {relatedPosts.length > 0 && (
+                <div className="rounded-2xl border border-gray-200 bg-white shadow-sm p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-semibold text-nepal-black">
+                      Related News
+                    </h2>
+                    <span className="text-[11px] text-gray-500">
+                      {relatedPosts.length} stories
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col divide-y divide-gray-100">
+                    {relatedPosts.map((item) => {
+                      const featured =
+                        item.featuredImage?.node?.sourceUrl || null;
+                      const fromContent =
+                        extractImagesFromContent(item.content)[0] || null;
+                      const image = featured || fromContent;
+                      return (
+                        <a
+                          key={item.id}
+                          href={`/news/${item.slug}`}
+                          className="group flex gap-3 py-3 items-start"
+                        >
+                          <div className="w-20 h-16 rounded-md overflow-hidden bg-gray-100 shrink-0">
+                            {image ? (
+                              <img
+                                src={image}
+                                alt={item.title || "Related news"}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-[10px] text-gray-400">
+                                No image
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 space-y-1">
+                            <h3 className="text-[13px] font-semibold text-nepal-black leading-snug line-clamp-2 group-hover:text-nepal-orange transition-colors">
+                              {getCleanTitle(item.title)}
+                            </h3>
+                            {item.date && (
+                              <p className="text-[11px] text-gray-500">
+                                {new Date(item.date).toLocaleDateString(
+                                  "en-US",
+                                  {
+                                    year: "numeric",
+                                    month: "short",
+                                    day: "numeric",
+                                  }
+                                )}
+                              </p>
+                            )}
+                          </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </aside>
           </div>
         </article>
       </main>
