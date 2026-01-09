@@ -544,7 +544,6 @@ export async function fetchRelatedPosts(
   const json = await res.json();
   const nodes = (json.data?.posts?.nodes as Post[]) ?? [];
 
-  // Normalize featured image URLs to absolute like other helpers
   nodes.forEach((post) => {
     if (post.featuredImage?.node?.sourceUrl) {
       let imageUrl = post.featuredImage.node.sourceUrl;

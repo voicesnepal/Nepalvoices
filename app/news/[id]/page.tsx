@@ -100,9 +100,21 @@ export default async function NewsSlugPage({
     );
   }
 
-  const category = post.categories?.nodes?.[0];
-  const relatedPosts: Post[] = category
-    ? await fetchRelatedPosts(category.slug as string, post.id)
+  const categorySlugs =
+    post.categories?.nodes
+      ?.map((cat) => cat?.slug)
+      .filter((slug): slug is string => !!slug) ?? [];
+
+  const metaCategorySlugs = ["featured-news", "latest-news"];
+  const nonMetaCategorySlugs = categorySlugs.filter(
+    (slug) => !metaCategorySlugs.includes(slug)
+  );
+
+  // Prefer "real" topical categories (e.g. politics, society) over meta flags
+  const selectedCategorySlug = nonMetaCategorySlugs[0] ?? categorySlugs[0];
+
+  const relatedPosts: Post[] = selectedCategorySlug
+    ? await fetchRelatedPosts(selectedCategorySlug, post.id)
     : [];
 
   const images = extractImagesFromContent(post.content);
