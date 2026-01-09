@@ -154,35 +154,49 @@ function SandwichDropdown() {
 export default function Header() {
   const pathname = usePathname() || "";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileDropdownOpen, setMobileDropdownOpen] = useState<string | null>(null);
+  const [mobileDropdownOpen, setMobileDropdownOpen] = useState<string | null>(
+    null
+  );
 
   return (
     <header className="bg-white border-b-4 border-nepal-orange fixed top-0 left-0 right-0 z-50 shadow-xl w-full">
       {/* TOP BAR */}
       <div className="w-full px-4 sm:px-6 md:px-8 lg:px-12  pb-1">
         <div className="flex items-center justify-end gap-3 mb-4">
-          <Link href={""} className="text-gray-600 hover:text-blue-600 transition-colors"><Facebook size={20} /></Link>
-          <Link href={""} className="text-gray-600 hover:text-red-600 transition-colors"><Youtube size={20} /></Link>
-          <Link href={""} className="text-gray-600 hover:text-black transition-colors">X</Link>
+          <Link
+            href={""}
+            className="text-gray-600 hover:text-blue-600 transition-colors"
+          >
+            <Facebook size={20} />
+          </Link>
+          <Link
+            href={""}
+            className="text-gray-600 hover:text-red-600 transition-colors"
+          >
+            <Youtube size={20} />
+          </Link>
+          <Link
+            href={""}
+            className="text-gray-600 hover:text-black transition-colors"
+          >
+            X
+          </Link>
         </div>
 
         {/* Logo and Nepali date/time */}
 
-        <div className="flex items-center justify-center">
-       
-
-<div className="flex flex-col items-center justify-between h-20">
-    <div className="flex items-center">
-    <Image src='/NVLOGO.png' width={50} height={50} alt="Logo"/>
-    <h1 className={`${playfair.className} text-3xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-black tracking-tight`}>
-    <span className="text-[#CC0001]">Nepal</span>
-    <span className="text-[#004AAD]"> Voices</span>
-  </h1>
-    </div>
-  <NepaliDateTime />
-</div>
-        </div>
-
+        <div className="flex flex-col items-center justify-center">
+            <div className="flex items-center ">
+              <Image src="/NVLOGO.png" width={50} height={50} alt="Logo" />
+              <h1
+                className={`${playfair.className} text-3xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-black tracking-tight`}
+              >
+                <span className="text-[#CC0001]">Nepal</span>
+                <span className="text-[#004AAD]"> Voices</span>
+              </h1>
+            </div>
+            <NepaliDateTime />
+          </div>
       </div>
 
       {/* NAVBAR */}
@@ -193,13 +207,21 @@ export default function Header() {
             className="bg-white rounded-full w-10 h-10 flex items-center justify-center lg:hidden shrink-0"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
-            {mobileMenuOpen ? <X className="w-6 h-6 text-gray-700" /> : <Menu className="w-6 h-6 text-gray-700" />}
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6 text-gray-700" />
+            ) : (
+              <Menu className="w-6 h-6 text-gray-700" />
+            )}
           </button>
 
           {/* Desktop / Mobile Menu */}
-          <div className={`flex flex-col lg:flex-row lg:items-center lg:gap-8 w-full lg:w-auto transition-all duration-300 ${
-            mobileMenuOpen ? "max-h-[1000px]" : "max-h-0 overflow-hidden lg:max-h-full"
-          }`}>
+          <div
+            className={`flex flex-col lg:flex-row lg:items-center lg:gap-8 w-full lg:w-auto transition-all duration-300 ${
+              mobileMenuOpen
+                ? "max-h-[1000px]"
+                : "max-h-0 overflow-hidden lg:max-h-full"
+            }`}
+          >
             {/* Home */}
             <Link
               href="/"
@@ -214,7 +236,9 @@ export default function Header() {
             <ul className="flex flex-col lg:flex-row items-start lg:items-center gap-2 lg:gap-4 w-full">
               {categories.map((item: Category, index) => {
                 const isActive = pathname.includes(item.slug || "");
-                const hasDropdown = dropdownCategories.includes(item.slug || "");
+                const hasDropdown = dropdownCategories.includes(
+                  item.slug || ""
+                );
 
                 return (
                   <li key={index} className="relative w-full lg:w-auto">
@@ -228,7 +252,11 @@ export default function Header() {
                         }
                       }}
                       className={`flex items-center justify-between px-4 py-2 h-10 w-full lg:w-auto font-semibold text-sm md:text-base rounded transition
-                        ${isActive ? "bg-[#e3110e] text-white" : "text-white hover:bg-red-600"}
+                        ${
+                          isActive
+                            ? "bg-[#e3110e] text-white"
+                            : "text-white hover:bg-red-600"
+                        }
                         lg:hover:bg-red-600`}
                     >
                       {item.nepali} {hasDropdown && <ChevronDown size={15} />}
@@ -237,18 +265,60 @@ export default function Header() {
                     {/* Desktop Dropdown */}
                     {hasDropdown && (
                       <ul className="absolute top-full left-0 mt-2 w-48 bg-white shadow-2xl rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 hidden lg:block">
-                        <li><Link href="#" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Dummy 1</Link></li>
-                        <li><Link href="#" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Dummy 2</Link></li>
-                        <li><Link href="#" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Dummy 3</Link></li>
+                        <li>
+                          <Link
+                            href="#"
+                            className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+                          >
+                            Dummy 1
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            href="#"
+                            className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+                          >
+                            Dummy 2
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            href="#"
+                            className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+                          >
+                            Dummy 3
+                          </Link>
+                        </li>
                       </ul>
                     )}
 
                     {/* Mobile Accordion */}
                     {hasDropdown && mobileDropdownOpen === item.slug && (
                       <ul className="lg:hidden flex flex-col bg-gray-50 rounded-lg mt-1 shadow-inner">
-                        <li><Link href="#" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Dummy 1</Link></li>
-                        <li><Link href="#" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Dummy 2</Link></li>
-                        <li><Link href="#" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Dummy 3</Link></li>
+                        <li>
+                          <Link
+                            href="#"
+                            className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+                          >
+                            Dummy 1
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            href="#"
+                            className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+                          >
+                            Dummy 2
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            href="#"
+                            className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+                          >
+                            Dummy 3
+                          </Link>
+                        </li>
                       </ul>
                     )}
                   </li>
@@ -259,5 +329,5 @@ export default function Header() {
         </div>
       </nav>
     </header>
-    )
-  }
+  );
+}

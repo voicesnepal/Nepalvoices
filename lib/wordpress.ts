@@ -25,6 +25,13 @@ export interface Post {
   featuredImage?: {
     node: FeaturedImage;
   } | null;
+  categories?: {
+    nodes?: Array<{
+      id?: string;
+      name?: string;
+      slug?: string;
+    }>;
+  } | null;
 }
 
 export interface PostsResponse {
@@ -251,6 +258,13 @@ export async function fetchPostBySlug(slug: string): Promise<Post | null> {
         date
         content(format: RENDERED)
         excerpt(format: RENDERED)
+        categories {
+          nodes {
+            id
+            name
+            slug
+          }
+        }
         featuredImage {
           node {
             sourceUrl
@@ -322,7 +336,6 @@ export async function fetchPostBySlug(slug: string): Promise<Post | null> {
     return null;
   }
 }
-
 
 export async function fetchHomePagePosts(): Promise<HomePagePosts> {
   const query = `
@@ -468,18 +481,78 @@ export async function fetchHomePagePosts(): Promise<HomePagePosts> {
   const normalize = (posts: Post[]) =>
     posts.map((post) => {
       if (post.featuredImage?.node?.sourceUrl?.startsWith("/")) {
-        post.featuredImage.node.sourceUrl =
-          `https://news.nepalvoices.com${post.featuredImage.node.sourceUrl}`;
+        post.featuredImage.node.sourceUrl = `https://news.nepalvoices.com${post.featuredImage.node.sourceUrl}`;
       }
       return post;
     });
 
   return {
     featured: normalize(json.data.featured.nodes),
-    trending: normalize(json.data.politics.nodes), 
+    trending: normalize(json.data.politics.nodes),
     latest: normalize(json.data.latest.nodes),
     politics: normalize(json.data.politics.nodes),
-    society: normalize(json.data.society.nodes)
+    society: normalize(json.data.society.nodes),
   };
 }
 
+export async function fetchRelatedPosts(
+  categorySlug: string,
+  excludedPostId: string,
+  limit = 4
+): Promise<Post[]> {
+  const query = `
+    query RelatedPosts {
+      posts(
+        first: ${limit}
+        where: {
+          categoryName: "${categorySlug}"
+          notIn: ["${excludedPostId}"]
+          orderby: { field: DATE, order: DESC }
+        }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails {
+                width
+                height
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+    next: { revalidate: 300 },
+  });
+  const json = await res.json();
+  const nodes = (json.data?.posts?.nodes as Post[]) ?? [];
+
+  nodes.forEach((post) => {
+    if (post.featuredImage?.node?.sourceUrl) {
+      let imageUrl = post.featuredImage.node.sourceUrl;
+      if (imageUrl.startsWith("/")) {
+        imageUrl = `https://news.nepalvoices.com${imageUrl}`;
+        post.featuredImage.node.sourceUrl = imageUrl;
+      }
+    }
+  });
+
+  return nodes;
+}
