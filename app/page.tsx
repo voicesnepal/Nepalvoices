@@ -132,7 +132,7 @@ function extractImagesFromContent(content: string | null): string[] {
     if (match[1] && match[1].startsWith("http")) imageUrls.push(match[1]);
   return imageUrls;
 }
-function mapWpPost(post: WordPressPost): Post {
+export function mapWpPost(post: WordPressPost): Post {
   return {
     id: post.id,
     uri: post.uri,
@@ -214,7 +214,7 @@ export default async function HomePage() {
     <div
       className={`${inter.className} min-h-screen text-nepal-black overflow-x-hidden w-full gradient-white-to-orange`}
     >
-      <div className="pt-18 lg:pt-24"></div>
+      <div className="pt-40 lg:pt-24"></div>
       <main className="w-full">
         <div className="h-8 md:h-12 lg:h-20 bg-transparent"></div>
 
