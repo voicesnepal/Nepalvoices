@@ -416,7 +416,30 @@ export async function fetchHomePagePosts(): Promise<HomePagePosts> {
       }
              society: posts(
         first: 6
-        where: { categoryName: "समाज", orderby: { field: DATE, order: DESC } }
+        where: { categoryName: "society", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+        breaking: posts(
+        first: 6
+        where: { categoryName: "breaking-news", orderby: { field: DATE, order: DESC } }
       ) {
         nodes {
           id
@@ -492,6 +515,7 @@ export async function fetchHomePagePosts(): Promise<HomePagePosts> {
     latest: normalize(json.data.latest.nodes),
     politics: normalize(json.data.politics.nodes),
     society: normalize(json.data.society.nodes),
+    breaking:normalize(json.data.breaking.nodes),
   };
 }
 

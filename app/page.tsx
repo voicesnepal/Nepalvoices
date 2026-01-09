@@ -2,9 +2,9 @@ import React from "react";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import NewsImage from './components/NewsImage';
-import Footer from './components/Footer';
-import SummaryLogo from "./components/SummaryLogo";
+
 import { fetchHomePagePosts, Post as WordPressPost } from "@/lib/wordpress"
+import BreakingNews from "./components/BreakingNews";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -193,7 +193,7 @@ export default async function HomePage() {
   // const secondaryPosts = initialPosts.slice(1, 4);
   // const trendingPosts = initialPosts.slice(4, 10);
   // const latestPosts = initialPosts.slice(10);
-  const { featured, trending, latest } = await fetchHomePagePosts();
+  const { featured, trending, latest,breaking } = await fetchHomePagePosts();
   console.log("FEATURED:", featured.length);
   console.log("TRENDING:", trending.length);
   console.log("LATEST:", latest.length);
@@ -214,7 +214,17 @@ export default async function HomePage() {
     <div
       className={`${inter.className} min-h-screen text-nepal-black overflow-x-hidden w-full gradient-white-to-orange`}
     >
-      <div className="pt-40 lg:pt-24"></div>
+
+     {
+      breaking.length>0? <div className="pt-44 lg:pt-44">
+      {
+        breaking.map((item)=> <BreakingNews key={item.slug} slug={item.slug} title={item.title as string} />
+
+        )
+      }
+      </div>:""
+     }
+      <div className={`${breaking.length>0?"":"pt-40 lg:pt-24"}`}></div>
       <main className="w-full">
         <div className="h-8 md:h-12 lg:h-20 bg-transparent"></div>
 

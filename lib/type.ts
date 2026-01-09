@@ -12,4 +12,11 @@ export  interface HomePagePosts {
   latest: Post[];
   politics:Post[];
   society:Post[];
+  breaking:Post[];
+}
+
+
+export interface BreakingNewsType{
+  title:string;
+  slug:string;
 }

@@ -1,10 +1,10 @@
 import SocialShareBar from "@/app/components/SocialShareBar";
 import { Inter } from "next/font/google";
-import Footer from "../../components/Footer";
 import NewsImage from "../../components/NewsImage";
 import {
   fetchPostBySlug,
   fetchRelatedPosts,
+  fetchHomePagePosts,
   Post,
 } from "../../../lib/wordpress";
 
@@ -95,13 +95,7 @@ export default async function NewsSlugPage({
             </a>
           </div>
         </div>
-
-        <div className="h-24 bg-transparent "></div>
-
-        {/* Social Share Bar with fallback title */}
-        <SocialShareBar title="Nepal Voices News" />
-
-        <Footer />
+        <div className="h-24 bg-transparent"></div>
       </div>
     );
   }
@@ -116,11 +110,20 @@ export default async function NewsSlugPage({
     (slug) => !metaCategorySlugs.includes(slug)
   );
 
-  const selectedCategorySlug = nonMetaCategorySlugs[0] ?? categorySlugs[0];
+  // Prefer "real" topical categories (e.g. politics, society) over meta flags.
+  // If there are only meta categories or none, we'll fall back to trending posts.
+  const selectedCategorySlug = nonMetaCategorySlugs[0] ?? undefined;
 
-  const relatedPosts: Post[] = selectedCategorySlug
-    ? await fetchRelatedPosts(selectedCategorySlug, post.id)
-    : [];
+  let relatedPosts: Post[] = [];
+
+  if (selectedCategorySlug) {
+    relatedPosts = await fetchRelatedPosts(selectedCategorySlug, post.id);
+  } else {
+    const homePosts = await fetchHomePagePosts();
+    relatedPosts = homePosts.trending
+      .filter((p) => p.id !== post.id)
+      .slice(0, 4);
+  }
 
   const images = extractImagesFromContent(post.content);
   const featuredImageUrl = post.featuredImage?.node?.sourceUrl || null;
@@ -263,7 +266,7 @@ export default async function NewsSlugPage({
                       return (
                         <a
                           key={item.id}
-                          href={`/news/${item.slug}`}
+                          href={`/news/${item.slug}`}   
                           className="group flex gap-3 py-3 items-start"
                         >
                           <div className="w-20 h-16 rounded-md overflow-hidden bg-gray-100 shrink-0">
@@ -315,8 +318,6 @@ export default async function NewsSlugPage({
 
       {/* Spacer */}
       <div className="h-16 md:h-20 lg:h-24 bg-transparent"></div>
-
-      <Footer />
     </div>
   );
 }
