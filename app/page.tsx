@@ -380,9 +380,8 @@ export default async function HomePage() {
   
 
         <div className="h-16 md:h-12 lg:h-24 bg-transparent"></div>
-        
+        <Footer/>
       </main>
-      <Footer />
     </div>
   );
 }
