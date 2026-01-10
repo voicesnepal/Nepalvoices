@@ -4,7 +4,7 @@ import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import SummaryButton from "./components/SummaryButton";
-
+import { MobileMenuProvider } from "./components/MobileMenuContext"; // <CHANGE> added import
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,18 +36,20 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased bg-white text-black`}
       >
-        {/* FIXED HEADER */}
-        <Header />
+        {/* <CHANGE> wrapped everything with MobileMenuProvider */}
+        <MobileMenuProvider>
+          {/* FIXED HEADER */}
+          <Header />
 
-        {/* CONTENT OFFSET FOR FIXED HEADER */}
-        <main className="pt-28 md:pt-32 lg:pt-36 min-h-screen">
-          {children}
-        </main>
+          {/* CONTENT OFFSET FOR FIXED HEADER */}
+          <main className="pt-28 md:pt-32 lg:pt-36 min-h-screen">
+            {children}
+          </main>
 
-
-        {/* FLOATING SUMMARY BUTTON */}
-        <SummaryButton />
-        <Footer/>
+          {/* FLOATING SUMMARY BUTTON */}
+          <SummaryButton />
+          <Footer />
+        </MobileMenuProvider>
       </body>
     </html>
   );

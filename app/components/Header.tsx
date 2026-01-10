@@ -3,11 +3,12 @@
 import React, { useState } from "react";
 import { Playfair_Display } from "next/font/google";
 import Link from "next/link";
-import { House, X, Menu, ChevronDown, Facebook, Youtube } from "lucide-react";
+import {House, X, Menu, ChevronDown, Facebook, Youtube } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Category } from "@/lib/type";
 import NepaliDateTime from "./NepaliDateTime";
 import Image from "next/image";
+import { useMobileMenu } from "./MobileMenuContext"; // <CHANGE> added import
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -153,7 +154,7 @@ function SandwichDropdown() {
 // BBC-Style Header Component
 export default function Header() {
   const pathname = usePathname() || "";
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { mobileMenuOpen, setMobileMenuOpen } = useMobileMenu(); // <CHANGE> use context instead of useState
   const [mobileDropdownOpen, setMobileDropdownOpen] = useState<string | null>(
     null
   );
