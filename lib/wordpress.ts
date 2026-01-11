@@ -460,6 +460,151 @@ export async function fetchHomePagePosts(): Promise<HomePagePosts> {
           }
         }
       }
+        economy: posts(
+        first: 6
+        where: { categoryName: "economy", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+
+              technology: posts(
+        first: 6
+        where: { categoryName: "technology-science", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+
+              arts: posts(
+        first: 6
+        where: { categoryName: "arts", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+
+              sports: posts(
+        first: 6
+        where: { categoryName: "sports", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+
+
+      world: posts(
+        first: 6
+        where: { categoryName: "world", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+
+      podcast: posts(
+        first: 6
+        where: { categoryName: "podcast", orderby: { field: DATE, order: DESC } }
+      ) {
+        nodes {
+          id
+          uri
+          title(format: RENDERED)
+          slug
+          status
+          link
+          date
+          content(format: RENDERED)
+          excerpt(format: RENDERED)
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+              mediaDetails { width height }
+            }
+          }
+        }
+      }
+      
 
       latest: posts(
         first: 12
@@ -516,6 +661,14 @@ export async function fetchHomePagePosts(): Promise<HomePagePosts> {
     politics: normalize(json.data.politics.nodes),
     society: normalize(json.data.society.nodes),
     breaking:normalize(json.data.breaking.nodes),
+    world:normalize(json.data.world.nodes),
+    sports:normalize(json.data.sports.nodes),
+    podcast:normalize(json.data.podcast.nodes),
+    technology:normalize(json.data.technology.nodes),
+    arts:normalize(json.data.arts.nodes),
+    economy:normalize(json.data.economy.nodes),
+
+
   };
 }
 

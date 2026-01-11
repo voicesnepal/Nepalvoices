@@ -16,12 +16,14 @@ const playfair = Playfair_Display({
 });
 const categories: Category[] = [
   { nepali: "समाचार", english: "News", slug: "news" },
+  { nepali: "राजनीति", english: "News", slug: "politics" },
+  { nepali: "समाज", english: "News", slug: "society" },
   { nepali: "अर्थतन्त्र", english: "अर्थतन्त्र", slug: "economy" },
   { nepali: "विज्ञान प्रविधि", english: "विज्ञान प्रविधि", slug: "technology" },
   { nepali: "कला साहित्य", english: "कला साहित्य", slug: "arts" },
   { nepali: "खेलकुद", english: "खेलकुद", slug: "sports" },
   { nepali: "विश्व", english: "विश्व", slug: "world" },
-  { nepali: "Podcast", english: "others", slug: "world" },
+  { nepali: "Podcast", english: "Podcast", slug: "podcast" },
 ];
 
 const dropdownCategories: string[] = [
@@ -244,14 +246,15 @@ export default function Header() {
                 return (
                   <li key={index} className="relative w-full lg:w-auto">
                     {/* Category Link */}
-                    <button
-                      onClick={() => {
-                        if (mobileDropdownOpen === item.slug) {
-                          setMobileDropdownOpen(null);
-                        } else {
-                          setMobileDropdownOpen(item.slug || null);
-                        }
-                      }}
+                   <Link href={`/${item.slug}`}>
+                   <button
+                      // onClick={() => {
+                      //   if (mobileDropdownOpen === item.slug) {
+                      //     setMobileDropdownOpen(null);
+                      //   } else {
+                      //     setMobileDropdownOpen(item.slug || null);
+                      //   }
+                      // }}
                       className={`flex items-center justify-between px-4 py-2 h-10 w-full lg:w-auto font-semibold text-sm md:text-base rounded transition
                         ${
                           isActive
@@ -260,11 +263,11 @@ export default function Header() {
                         }
                         lg:hover:bg-red-600`}
                     >
-                      {item.nepali} {hasDropdown && <ChevronDown size={15} />}
+                       {item.nepali} {/*{hasDropdown && <ChevronDown size={15} />} */}
                     </button>
 
-                    {/* Desktop Dropdown */}
-                    {hasDropdown && (
+                   </Link>
+                    {/* {hasDropdown && (
                       <ul className="absolute top-full left-0 mt-2 w-48 bg-white shadow-2xl rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 hidden lg:block">
                         <li>
                           <Link
@@ -293,7 +296,7 @@ export default function Header() {
                       </ul>
                     )}
 
-                    {/* Mobile Accordion */}
+                   
                     {hasDropdown && mobileDropdownOpen === item.slug && (
                       <ul className="lg:hidden flex flex-col bg-gray-50 rounded-lg mt-1 shadow-inner">
                         <li>
@@ -321,7 +324,7 @@ export default function Header() {
                           </Link>
                         </li>
                       </ul>
-                    )}
+                    )} */}
                   </li>
                 );
               })}

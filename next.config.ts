@@ -1,7 +1,29 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  /* config options here */
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "news.nepalvoices.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "www.onlinekhabar.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "assets-cdn-api.ekantipur.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "assets-cdn.ekantipur.com",
+        pathname: "/**",
+      },
+    ],
+  },
 };
 
-export default nextConfig;
+module.exports = nextConfig;
