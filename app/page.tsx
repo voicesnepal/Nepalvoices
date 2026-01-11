@@ -3,8 +3,9 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import NewsImage from './components/NewsImage';
 
-import { fetchHomePagePosts, Post as WordPressPost } from "@/lib/wordpress"
+import { fetchHomePagePosts, fetchPosts, Post as WordPressPost } from "@/lib/wordpress"
 import BreakingNews from "./components/BreakingNews";
+import ImageSlider from "./components/ImageSlider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -25,7 +26,7 @@ interface Post {
   images?: string[];
 }
 
-async function getPosts(page: number = 1): Promise<Post[]> {
+export async function getPosts(page: number = 1): Promise<Post[]> {
   try {
     const baseUrl =
       process.env.NODE_ENV === "production"
@@ -50,7 +51,7 @@ async function getPosts(page: number = 1): Promise<Post[]> {
   }
 }
 
-function decodeHtmlEntities(text: string | null): string {
+export function decodeHtmlEntities(text: string | null): string {
   if (!text) return "No preview available.";
 
   const decodedText = text
@@ -71,7 +72,7 @@ function decodeHtmlEntities(text: string | null): string {
   return decodedText;
 }
 
-function getCleanContent(
+export function getCleanContent(
   content: string | null,
   maxLength: number = 200
 ): string {
@@ -113,7 +114,7 @@ function getCleanContent(
   return cleanText;
 }
 
-function getCleanTitle(title: string | null): string {
+export function getCleanTitle(title: string | null): string {
   if (!title) return "Untitled Post";
   const decodedTitle = decodeHtmlEntities(title);
   return decodedTitle
@@ -123,7 +124,7 @@ function getCleanTitle(title: string | null): string {
     .trim();
 }
 
-function extractImagesFromContent(content: string | null): string[] {
+export function extractImagesFromContent(content: string | null): string[] {
   if (!content) return [];
   const imageUrls: string[] = [];
   const imgRegex = /<img[^>]+src="([^">]+)"/g;
@@ -147,7 +148,7 @@ export function mapWpPost(post: WordPressPost): Post {
     images: extractImagesFromContent(post.content),
   };
 }
-function getPostUrl(post: { slug: string }): string {
+export function getPostUrl(post: { slug: string }): string {
   return `/news/${post.slug}`;
 }
 
@@ -207,7 +208,8 @@ export default async function HomePage() {
 
 
 
-
+  const Posts =  await fetchPosts(5);
+  const posts =  Posts.map(mapWpPost)
   const trendingPosts = trending.map(mapWpPost);
   const latestPosts = latest.map(mapWpPost);
   return (
@@ -216,19 +218,21 @@ export default async function HomePage() {
     >
 
      {
-      breaking.length>0? <div className="pt-44 lg:pt-44">
+      breaking.length>0? <div className="pt-24 lg:pt-44">
       {
-        breaking.map((item)=> <BreakingNews key={item.slug} slug={item.slug} title={item.title as string} />
+        breaking.slice(0,2).map((item)=> <BreakingNews key={item.slug} slug={item.slug} title={getCleanTitle(item.title)} />
 
         )
       }
       </div>:""
      }
-      <div className={`${breaking.length>0?"":"pt-40 lg:pt-24"}`}></div>
+      <div></div>
       <main className="w-full">
         <div className="h-8 md:h-12 lg:h-20 bg-transparent"></div>
 
-        {/* Featured + Latest */}
+      {
+        featuredPost  ? <div>
+                  {/* Featured + Latest */}
         {featuredPost && (
           <section className="w-full">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 md:gap-12 lg:gap-14 w-full max-w-[1920px] mx-auto px-mobile-safe">
@@ -292,6 +296,70 @@ export default async function HomePage() {
             </div>
           </section>
         )}
+        </div> :    <section className="pt-20 md:pt-0 w-full">
+      <div className="w-full max-w-[1920px] mx-auto px-mobile-safe">
+
+        {/* Section title */}
+        <div className="flex items-center mb-6 md:mb-8 border-b-4 border-nepal-orange pb-3 md:pb-4">
+          <h2 className="text-2xl md:text-3xl pl-6 md:pl-0 lg:text-4xl font-bold text-nepal-black">
+            News
+          </h2>
+        </div>
+
+        <div className="h-4 md:h-6" />
+
+        {/* FLEX GRID: professional cards */}
+        <div className="md:flex md:flex-wrap 2xl:grid grid-cols-5 justify-start gap-6 md:gap-8 lg:gap-10">
+
+          {posts.length > 0 ?posts.map((post) => (
+            <a
+              key={post.id}
+              href={getPostUrl(post)}
+              className="
+                group cursor-pointer bg-white
+                rounded-xl md:rounded-2xl
+                shadow-sm md:shadow-md
+                hover:shadow-lg
+                transition-all duration-200
+                flex flex-col
+                flex-1
+                min-w-[280px] md:min-w-[300px] lg:min-w-[320px]
+                max-w-[100%]
+                p-6 md:p-7 lg:p-8
+              "
+            >
+              {/* IMAGE SLIDER */}
+              <div className="relative w-full aspect-[16/9] bg-gray-100 overflow-hidden rounded-lg">
+                <ImageSlider
+                  images={post.images}
+                  title={post.title ?? "News image"}
+                />
+              </div>
+
+              {/* CONTENT */}
+              <div className="flex-1 flex flex-col mt-4">
+                <h3 className="font-bold text-base md:text-lg leading-snug line-clamp-2 mb-2
+                  group-hover:bg-linear-to-r group-hover:from-[#CC0001] group-hover:to-[#004AAD]
+                  group-hover:text-transparent group-hover:bg-clip-text">
+                  {getCleanTitle(post.title)}
+                </h3>
+
+                <p className="text-gray-600 text-sm md:text-base leading-relaxed line-clamp-4 flex-1">
+                  {getCleanContent(post.content, 150)}
+                </p>
+              </div>
+            </a>
+          )) : (
+            <div className="text-2xl md:text-3xl text-center text-gray-600 flex items-center justify-center h-[50vh]">
+              No Content Available For Now
+            </div>
+          )}
+
+        </div>
+      </div>
+    </section>
+      }
+
 
         {/* Trending */}
         <div className="h-12 md:h-16 lg:h-20 bg-transparent"></div>
