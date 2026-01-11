@@ -67,7 +67,7 @@ export default async function ArtsPage() {
               </div>
             </a>
           )) : (
-            <div className="text-2xl md:text-3xl text-center text-gray-600 flex items-center justify-center h-[50vh]">
+            <div className=" w-full text-2xl md:text-3xl text-center text-gray-600 flex items-center justify-center h-[50vh]">
               No Content Available For Now
             </div>
           )}
