@@ -60,7 +60,7 @@ export default function RootLayout({
 
           {/* <BannerAdsTop/> */}
           {/* CONTENT OFFSET FOR FIXED HEADER */}
-          <main className="pt-28 md:pt-32 lg:pt-36 min-h-screen">
+          <main className="pt -28 md:pt-32 lg:pt-36 min-h-screen">
             {children}
           </main>
 
