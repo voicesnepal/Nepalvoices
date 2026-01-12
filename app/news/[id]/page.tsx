@@ -9,7 +9,7 @@ import {
   fetchRelatedPosts,
   fetchHomePagePosts,
   Post,
-  fetchAdsBanner,
+  
 } from "../../../lib/wordpress";
 import { getCleanContent, getPostUrl } from "@/app/page";
 import ImageSlider from "@/app/components/ImageSlider";
@@ -114,8 +114,8 @@ export default async function NewsSlugPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const ads = await fetchAdsBanner();
-  const activeBanners = ads.filter((banner) => banner.active);
+  // const ads = await fetchAdsBanner();
+  // const activeBanners = ads.filter((banner) => banner.active);
 
   const post = await fetchPostBySlug(id);
   if (!post) {
@@ -275,7 +275,7 @@ export default async function NewsSlugPage({
             Sponsored
           </div>
           <div className="aspect-2/1 w-full rounded-lg bg-linear-to-br from-gray-100 via-white to-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-sm">
-          <img src={activeBanners[0].adImage} alt="" />
+          {/* <img src={activeBanners[0].adImage} alt="" /> */}
 
           </div>
         </div>
@@ -284,7 +284,7 @@ export default async function NewsSlugPage({
             Sponsored
           </div>
           <div className="aspect-2/1 w-full rounded-lg bg-linear-to-br from-gray-100 via-white to-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-sm">
-          <img src={activeBanners[1].adImage} alt="" />
+          {/* <img src={activeBanners[1].adImage} alt="" /> */}
 
           </div>
         </div>
