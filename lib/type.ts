@@ -30,5 +30,18 @@ export interface BreakingNewsType{
 export type CardType = {
   title:string,
   content:string,
-  images:string[]
+  images:string[],
+  link:string
+}
+
+export interface BannerAd {
+  id: string;                 // unique identifier
+  title: string;  
+  adTitle:string;            // admin reference
+  slug?: string;              // optional, for dynamic routes
+  category?: string;          // optional, filtering
+  adImage?: string;           // image URL
+  link?: string;              // clickable link
+  priority?: number;          // optional, for ordering
+  active?: boolean;           // enable/disable
 }

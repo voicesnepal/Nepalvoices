@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "bikram-sambat-js": "^1.0.3",
+    "cheerio": "^1.1.2",
     "lucide-react": "^0.562.0",
     "next": "^16.0.10",
     "react": "19.2.0",

@@ -8,7 +8,8 @@ import { usePathname } from "next/navigation";
 import { Category } from "@/lib/type";
 import NepaliDateTime from "./NepaliDateTime";
 import Image from "next/image";
-import { useMobileMenu } from "./MobileMenuContext"; // <CHANGE> added import
+import { useMobileMenu } from "./MobileMenuContext"; 
+import HeaderAd from "./HeaderAd";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -162,9 +163,12 @@ export default function Header() {
   );
 
   return (
-    <header className="bg-white border-b-4 border-nepal-orange fixed top-0 left-0 right-0 z-50 shadow-xl w-full">
+    <header className="bg-white border-b-4 border-nepal-orange fixed top-0 left-0 right-0 z-50  shadow-xl w-full" 
+    style={{ height: "auto" }}
+
+>
       {/* TOP BAR */}
-      <div className="w-full px-4 sm:px-6 md:px-8 lg:px-12  pb-1">
+      <div className="w-full px-4 sm:px-6 md:px-8 lg:px-12  pb-1 relative">
         <div className="flex items-center justify-end gap-3 mb-4">
           <Link
             href={""}
@@ -192,7 +196,7 @@ export default function Header() {
             <Link href={"/"}><div className="flex items-center ">
               <Image src="/NVLOGO.png" width={50} height={50} alt="Logo" />
               <h1
-                className={`${playfair.className} text-3xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-black tracking-tight`}
+                className={`${playfair.className} text-3xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-extrabold tracking-tight`}
               >
                 <span className="text-[#CC0001]">Nepal</span>
                 <span className="text-[#004AAD]"> Voices</span>
@@ -200,8 +204,11 @@ export default function Header() {
             </div></Link>
             <NepaliDateTime />
           </div>
-      </div>
+          {/* <div className="absolute z-99 top-0 left-[100px]">
+          <HeaderAd />
+          </div> */}
 
+      </div>
       {/* NAVBAR */}
       <nav className="bg-[#004AAD] sticky top-0 z-50 shadow-md">
         <div className="max-w-[1920px] mx-auto flex items-start lg:items-center justify-center px-4 sm:px-6 md:px-8 lg:px-12 py-2">
@@ -255,7 +262,7 @@ export default function Header() {
                       //     setMobileDropdownOpen(item.slug || null);
                       //   }
                       // }}
-                      className={`flex items-center justify-between px-4 py-2 h-10 w-full lg:w-auto font-semibold text-sm md:text-base rounded transition
+                      className={`flex items-center justify-between px-4 py-2 h-10 w-full lg:w-auto font-bold text-md md:text-lg rounded transition
                         ${
                           isActive
                             ? "bg-[#e3110e] text-white"

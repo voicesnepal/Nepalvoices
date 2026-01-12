@@ -5,6 +5,10 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import SummaryButton from "./components/SummaryButton";
 import { MobileMenuProvider } from "./components/MobileMenuContext"; // <CHANGE> added import
+import { Poppins } from "next/font/google";
+import { Outfit } from "next/font/google";
+import BannerAdsTop from "./components/BannersAdsTop";
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,6 +30,18 @@ export const metadata: Metadata = {
   description: "Independent journalism and latest news from Nepal",
 };
 
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-poppins",
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-outfit",
+});
+
 export default function RootLayout({
   children,
 }: {
@@ -34,13 +50,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased bg-white text-black`}
+        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable}  ${poppins.variable} ${outfit.variable} antialiased bg-white text-black`}
       >
         {/* <CHANGE> wrapped everything with MobileMenuProvider */}
         <MobileMenuProvider>
           {/* FIXED HEADER */}
           <Header />
+          <div className="h-[20px] md:h-[20px]" />
 
+          {/* <BannerAdsTop/> */}
           {/* CONTENT OFFSET FOR FIXED HEADER */}
           <main className="pt-28 md:pt-32 lg:pt-36 min-h-screen">
             {children}

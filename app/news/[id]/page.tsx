@@ -1,3 +1,7 @@
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+
 import SocialShareBar from "@/app/components/SocialShareBar";
 import { Inter } from "next/font/google";
 import {
@@ -5,9 +9,13 @@ import {
   fetchRelatedPosts,
   fetchHomePagePosts,
   Post,
+  fetchAdsBanner,
 } from "../../../lib/wordpress";
 import { getCleanContent, getPostUrl } from "@/app/page";
 import ImageSlider from "@/app/components/ImageSlider";
+import NewsImage from "@/app/components/NewsImage";
+import * as cheerio from "cheerio";
+import BannerAds from "@/app/components/BannerAds";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -45,25 +53,59 @@ function getCleanTitle(title: string | null): string {
     .trim();
 }
 
+// function extractImagesFromContent(content: string | null): string[] {
+//   if (!content) return [];
+//   const imageUrls: string[] = [];
+//   const imgRegex = /<img[^>]+src="([^">]+)"/g;
+//   let match;
+//   while ((match = imgRegex.exec(content)) !== null) {
+//     if (match[1]) {
+//       let imageUrl = match[1];
+//       if (imageUrl.startsWith("/")) {
+//         imageUrl = `https://news.nepalvoices.com${imageUrl}`;
+//       } else if (imageUrl.startsWith("//")) {
+//         imageUrl = `https:${imageUrl}`;
+//       } else if (!imageUrl.startsWith("http")) {
+//         imageUrl = `https://news.nepalvoices.com/${imageUrl}`;
+//       }
+//       imageUrls.push(imageUrl);
+//     }
+//   }
+//   return imageUrls;
+// }
+
 function extractImagesFromContent(content: string | null): string[] {
   if (!content) return [];
-  const imageUrls: string[] = [];
-  const imgRegex = /<img[^>]+src="([^">]+)"/g;
-  let match;
-  while ((match = imgRegex.exec(content)) !== null) {
-    if (match[1]) {
-      let imageUrl = match[1];
-      if (imageUrl.startsWith("/")) {
-        imageUrl = `https://news.nepalvoices.com${imageUrl}`;
-      } else if (imageUrl.startsWith("//")) {
-        imageUrl = `https:${imageUrl}`;
-      } else if (!imageUrl.startsWith("http")) {
-        imageUrl = `https://news.nepalvoices.com/${imageUrl}`;
-      }
-      imageUrls.push(imageUrl);
+
+  const $ = cheerio.load(content);
+  const images: string[] = [];
+
+  $("img").each((_, img) => {
+    let src =
+      $(img).attr("data-src") ||
+      $(img).attr("data-lazy-src") ||
+      $(img).attr("src");
+
+    if (!src) return;
+
+    // ignore placeholder base64
+    if (src.startsWith("data:image")) {
+      src =
+        $(img).attr("data-src") ||
+        $(img).attr("data-lazy-src") ||
+        "";
     }
-  }
-  return imageUrls;
+
+    if (!src) return;
+
+    if (src.startsWith("//")) src = `https:${src}`;
+    if (src.startsWith("/"))
+      src = `https://news.nepalvoices.com${src}`;
+
+    images.push(src);
+  });
+
+  return [...new Set(images)];
 }
 
 export default async function NewsSlugPage({
@@ -72,6 +114,8 @@ export default async function NewsSlugPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const ads = await fetchAdsBanner();
+  const activeBanners = ads.filter((banner) => banner.active);
 
   const post = await fetchPostBySlug(id);
   if (!post) {
@@ -90,7 +134,7 @@ export default async function NewsSlugPage({
             </p>
             <a
               href="/"
-              className="inline-block bg-nepal-orange text-white px-6 py-3 rounded-lg hover:bg-[#d32a2a] transition-all font-bold"
+              className=" mt-10 inline-block bg-nepal-orange text-white px-6 py-3 rounded-lg hover:bg-[#d32a2a] transition-all font-bold"
             >
               Go Back Home
             </a>
@@ -100,7 +144,12 @@ export default async function NewsSlugPage({
       </div>
     );
   }
-
+  console.log("this is the content images",extractImagesFromContent(post.content))
+  const $ = cheerio.load(post.content || "");
+  console.log("IMG COUNT:", $("img").length);
+  console.log("SRC LIST:", $("img").map((_, i) => $(i).attr("src")).get());
+  
+  
   const categorySlugs =
     post.categories?.nodes
       ?.map((cat) => cat?.slug)
@@ -126,8 +175,20 @@ export default async function NewsSlugPage({
       .slice(0, 4);
   }
 
-  const images = extractImagesFromContent(post.content);
-  const featuredImageUrl = post.featuredImage?.node?.sourceUrl || null;
+  console.log("this is realted posts ", relatedPosts)
+
+  const contentImages = extractImagesFromContent(post.content);
+  const featuredImageUrl = post.featuredImage?.node?.sourceUrl;
+  
+  // Merge featured + content images
+  const images =
+    contentImages.length > 0
+      ? contentImages
+      : featuredImageUrl
+      ? [featuredImageUrl]
+      : [];
+  
+  console.log("Final images array:", images);
 
   const formattedDate = new Date(post.date).toLocaleDateString("en-US", {
     year: "numeric",
@@ -145,7 +206,32 @@ export default async function NewsSlugPage({
         className="w-full flex items-center justify-center"
         style={{ paddingTop: "var(--header-height)" }}
       >
-        {/* {featuredImageUrl && (
+       
+<article className="w-full max-w-[1500px] mx-auto px-mobile-safe flex flex-col  gap-10">
+  {/* Main content + Advertisement side by side */}
+  <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,2fr)_minmax(320px,380px)] gap-10 items-start ">
+    {/* Main Content */}
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-3 justify-center items-center text-center">
+        <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight text-nepal-black">
+          {getCleanTitle(post.title)}
+        </h1>
+
+        <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4 text-gray-600 text-sm md:text-base">
+          <time dateTime={post.date} className="font-medium">
+            {formattedDate}
+          </time>
+          {post.excerpt && (
+            <>
+              <span>•</span>
+             
+            </>
+          )}
+        </div>
+      </header>
+
+      <div className="bg-white/90 rounded-2xl shadow-md border border-gray-100 p-6 md:p-8 ">
+       {featuredImageUrl && (
           <div className=" w-full mb-8 md:mb-12">
             <div className="\ w-full h-64 md:h-96 lg:h-[500px] xl:h-[600px] overflow-hidden">
               <NewsImage
@@ -162,37 +248,8 @@ export default async function NewsSlugPage({
               />
             </div>
           </div>
-        )} */}
+        )}
 
-<article className="w-full max-w-[1500px] mx-auto px-mobile-safe">
-  {/* Main content + Advertisement side by side */}
-  <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,2fr)_minmax(320px,380px)] gap-10 items-start">
-    {/* Main Content */}
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3 justify-center items-center text-center">
-        <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight text-nepal-black">
-          {getCleanTitle(post.title)}
-        </h1>
-
-        <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4 text-gray-600 text-sm md:text-base">
-          <time dateTime={post.date} className="font-medium">
-            {formattedDate}
-          </time>
-          {post.excerpt && (
-            <>
-              <span>•</span>
-              <p className="text-gray-700 italic line-clamp-2">
-                {decodeHtmlEntities(post.excerpt)
-                  .replace(/<[^>]*>/g, "")
-                  .substring(0, 150)}
-                ...
-              </p>
-            </>
-          )}
-        </div>
-      </header>
-
-      <div className="bg-white/90 rounded-2xl shadow-md border border-gray-100 p-6 md:p-8">
         <div
           className="prose prose-lg max-w-none text-gray-800"
           dangerouslySetInnerHTML={{
@@ -211,7 +268,6 @@ export default async function NewsSlugPage({
             Advertisement
           </div>
           <div className="aspect-4/5 w-full rounded-lg bg-linear-to-br from-gray-100 via-white to-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-sm">
-            Ad space 300x380
           </div>
         </div>
         <div className="rounded-xl border border-gray-200 bg-white shadow-sm p-4">
@@ -219,16 +275,27 @@ export default async function NewsSlugPage({
             Sponsored
           </div>
           <div className="aspect-2/1 w-full rounded-lg bg-linear-to-br from-gray-100 via-white to-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-sm">
-            Banner 728x90
+          <img src={activeBanners[0].adImage} alt="" />
+
           </div>
         </div>
+        <div className="rounded-xl border border-gray-200 bg-white shadow-sm p-4">
+          <div className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
+            Sponsored
+          </div>
+          <div className="aspect-2/1 w-full rounded-lg bg-linear-to-br from-gray-100 via-white to-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-sm">
+          <img src={activeBanners[1].adImage} alt="" />
+
+          </div>
+        </div>
+        
       </div>
     </aside>
   </div>
 
   {/* Related News - full width below content + ads */}
   {relatedPosts.length > 0 && (
-    <div className="rounded-2xl border border-gray-200 bg-white shadow-sm p-6 mt-10 space-y-4">
+    <div className="rounded-2xl border border-gray-200 bg-white shadow-sm p-6 space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-nepal-black">
         सम्बन्धित समाचार
@@ -237,14 +304,22 @@ export default async function NewsSlugPage({
 
       {/* Cards grid */}
      {/* Cards grid */}
-<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 ">
+<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4  ">
   {relatedPosts.map((item) => {
-    const images = extractImagesFromContent(item.content);
-
+  const contentImages = extractImagesFromContent(item.content);
+  const featuredImageUrl = item.featuredImage?.node?.sourceUrl;
+  
+  // Merge featured + content images
+  const images =
+    contentImages.length > 0
+      ? contentImages
+      : featuredImageUrl
+      ? [featuredImageUrl]
+      : [];    console.log("This is post url fetching ",item.slug)
     return (
       <a
       key={item.id}
-      href={getPostUrl(post)}
+      href={`/news/${item.slug}`}
       className="
         group cursor-pointer bg-white
         rounded-xl md:rounded-2xl
@@ -271,11 +346,11 @@ export default async function NewsSlugPage({
         <h3 className="font-bold text-base md:text-lg leading-snug line-clamp-2 mb-2
           group-hover:bg-linear-to-r group-hover:from-[#CC0001] group-hover:to-[#004AAD]
           group-hover:text-transparent group-hover:bg-clip-text">
-          {getCleanTitle(post.title)}
+          {getCleanTitle(item.title)}
         </h3>
 
         <p className="text-gray-600 text-sm md:text-base leading-relaxed line-clamp-4 flex-1">
-          {getCleanContent(post.content, 150)}
+          {getCleanContent(item.content, 150)}
         </p>
       </div>
     </a>
