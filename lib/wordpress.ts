@@ -1,4 +1,4 @@
-import { HomePagePosts } from "./type";
+import { BannerAd, HomePagePosts } from "./type";
 
 const API_URL =
   process.env.API_URL || "https://news.nepalvoices.com/news/graphql";
@@ -176,7 +176,7 @@ export function extractFirstImageFromContent(
           imageUrl = `https://news.nepalvoices.com/${imageUrl}`;
         }
 
-        console.log("Extracted image from content:", imageUrl);
+        // console.log("Extracted image from content:", imageUrl);
         return imageUrl;
       }
     }
@@ -215,13 +215,13 @@ export async function fetchPostsWithImages(
 
     console.log("Posts with processed images:");
     postsWithImages.forEach((post, index) => {
-      console.log(
-        `   ${index + 1}. "${post.title}" - Image: ${
-          post.imageUrl ? "✅" : "❌"
-        }`
-      );
+      // console.log(
+      //   `   ${index + 1}. "${post.title}" - Image: ${
+      //     post.imageUrl ? "✅" : "❌"
+      //   }`
+      // );
       if (post.imageUrl) {
-        console.log(`${post.imageUrl}`);
+        // console.log(`${post.imageUrl}`);
       }
     });
 
@@ -327,9 +327,9 @@ export async function fetchPostBySlug(slug: string): Promise<Post | null> {
       }
     }
 
-    console.log(
-      `Successfully fetched post: ${post.title?.substring(0, 30)}...`
-    );
+    // console.log(
+    //   `Successfully fetched post: ${post.title?.substring(0, 30)}...`
+    // );
     return post;
   } catch (error) {
     console.error(" Error fetching post by slug:", error);
@@ -660,15 +660,13 @@ export async function fetchHomePagePosts(): Promise<HomePagePosts> {
     latest: normalize(json.data.latest.nodes),
     politics: normalize(json.data.politics.nodes),
     society: normalize(json.data.society.nodes),
-    breaking:normalize(json.data.breaking.nodes),
-    world:normalize(json.data.world.nodes),
-    sports:normalize(json.data.sports.nodes),
-    podcast:normalize(json.data.podcast.nodes),
-    technology:normalize(json.data.technology.nodes),
-    arts:normalize(json.data.arts.nodes),
-    economy:normalize(json.data.economy.nodes),
-
-
+    breaking: normalize(json.data.breaking.nodes),
+    world: normalize(json.data.world.nodes),
+    sports: normalize(json.data.sports.nodes),
+    podcast: normalize(json.data.podcast.nodes),
+    technology: normalize(json.data.technology.nodes),
+    arts: normalize(json.data.arts.nodes),
+    economy: normalize(json.data.economy.nodes),
   };
 }
 
@@ -732,4 +730,68 @@ export async function fetchRelatedPosts(
   });
 
   return nodes;
+}
+
+
+export async function fetchAdsBanner(): Promise<BannerAd[]> {
+  try {
+    const baseUrl = "http://wp-graphql-demo.local/graphql";
+
+    const query = `
+      query {
+ finalbannerads {
+  nodes {
+    id
+    title
+    date
+    finalBannerFields {
+      adimage { node { title sourceUrl } }
+      link
+      addtitle
+      priority
+      active
+      category
+      slug
+    }
+  }
+}
+
+      }
+    `;
+
+    const res = await fetch(baseUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+      cache: "no-store",
+    });
+
+    if (!res.ok) return [];
+
+    const data = await res.json();
+    console.log("RAW banners:", data);
+
+    if (!data?.data?.finalbannerads?.nodes) return [];
+
+    const banners: BannerAd[] = data.data.finalbannerads.nodes.map((node: any) => ({
+      id: node.id,
+      title: node.title,
+      slug: node.finalBannerFields?.slug ?? null,
+      category: node.finalBannerFields?.category ?? null,
+      adTitle: node.finalBannerFields?.addtitle ?? "",
+      adImage: node.finalBannerFields?.adimage?.node?.sourceUrl ?? null,
+      link: node.finalBannerFields?.link ?? "",
+      priority: Number(node.finalBannerFields?.priority ?? 0),
+      active: Boolean(node.finalBannerFields?.active),
+    }));
+    
+    
+    // Sort by priority descending
+    banners.sort((a, b) => (b.priority || 0) - (a.priority || 0));
+    console.log("This is banner ads",banners)
+    return banners;
+  } catch (error) {
+    console.error("Error fetching banner ads:", error);
+    return [];
+  }
 }

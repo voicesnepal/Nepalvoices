@@ -31,7 +31,7 @@ function Logo({ size = "medium" }: { size?: "small" | "medium" | "large" }) {
 
 export default function Footer() {
   return (
-    <footer className="bg-[#004AAD] border-t-4 border-nepal-orange text-white w-full">
+    <footer className="bg-[#004AAD] border-t-4 border-nepal-orange text-white w-full mt-10 ">
       <div className="w-full max-w-[1920px] mx-auto px-4 md:px-8 py-10 md:py-14 flex flex-col md:flex-row md:justify-around md:items-start gap-10">
         {/* Brand */}
         <div className="flex flex-col items-center md:items-start">
