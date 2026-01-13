@@ -384,12 +384,12 @@ const cleanedContent = removeThumbnailFromContent(post.content, cardThumbnail);
         flex flex-col
         flex-1
         min-w-[280px] md:min-w-[300px] lg:min-w-[320px]
-        max-w-[100%]
+        max-w-full
         p-6 md:p-7 lg:p-8
       "
     >
       {/* IMAGE SLIDER */}
-      <div className="relative w-full aspect-[16/9] bg-gray-100 overflow-hidden rounded-lg">
+      <div className="relative w-full aspect-video bg-gray-100 overflow-hidden rounded-lg">
         <ImageSlider
           images={images}
           title={post.title ?? "News image"}
