@@ -13,7 +13,7 @@ export default function BreakingNews({title,slug}:BreakingNewsType){
       <h1 className="text-2xl md:text-3xl text-center">{title}</h1>
       <div className="flex items-center justify-center">
         <Image src="/NVLOGO.png" width={20} height={20} alt="डिसी नेपाल"/>
-        <p>डिसी नेपाल</p>
+        <p>Nepal Voice</p>
       </div>
     </div>
     </Link>
