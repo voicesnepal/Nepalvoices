@@ -246,7 +246,7 @@ export default async function HomePage() {
       className={`${inter.className} min-h-screen text-nepal-black overflow-x-hidden w-full gradient-white-to-orange`}
     >
 {breaking.length > 0 && (
-  <div className="pt-24 lg:pt-44 flex gap-4 overflow-x-auto scrollbar-hide">
+  <div className="pt-24 lg:pt-16">
     {breaking.slice(0, 3).map((item) => {
 
       return (

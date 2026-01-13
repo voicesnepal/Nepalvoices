@@ -12,8 +12,8 @@ export default function BreakingNews({title,slug}:BreakingNewsType){
     <div className="flex px-10 lg:px-0 flex-col items-center py-4 border-b border-gray-200 gap-2 ">
       <h1 className="text-2xl md:text-3xl text-center">{title}</h1>
       <div className="flex items-center justify-center">
-        <Image src="/NVLOGO.png" width={20} height={20} alt="डिसी नेपाल"/>
-        <p>Nepal Voice</p>
+        <Image src="/NVLOGO.png" width={25} height={25} alt="डिसी नेपाल"/>
+        <p className="text-sm">Nepal Voice</p>
       </div>
     </div>
     </Link>
