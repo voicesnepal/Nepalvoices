@@ -56,7 +56,7 @@ export default function RootLayout({
         <MobileMenuProvider>
           {/* FIXED HEADER */}
           <Header />
-          <div className="h-[20px] md:h-[20px]" />
+          <div className="h-5 md:h-5" />
 
           {/* <BannerAdsTop/> */}
           {/* CONTENT OFFSET FOR FIXED HEADER */}
