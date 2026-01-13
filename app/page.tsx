@@ -234,7 +234,7 @@ export default async function HomePage() {
 
   const featuredPost = featured[0] ? mapWpPost(featured[0]) : null;
 
-  const secondaryPosts = trending.slice(1, 4).map(mapWpPost);
+  const secondaryPosts = latest.slice(1, 4).map(mapWpPost);
 
   const Posts = await fetchPosts(6);
   const posts = Posts.map(mapWpPost);
@@ -245,19 +245,21 @@ export default async function HomePage() {
     <div
       className={`${inter.className} min-h-screen text-nepal-black overflow-x-hidden w-full gradient-white-to-orange`}
     >
-      {breaking.length > 0 ? (
-        <div className="pt-24 lg:pt-44">
-          {breaking.slice(0, 2).map((item) => (
-            <BreakingNews
-              key={item.slug}
-              slug={item.slug}
-              title={getCleanTitle(item.title)}
-            />
-          ))}
-        </div>
-      ) : (
-        ""
-      )}
+{breaking.length > 0 && (
+  <div className="pt-24 lg:pt-44 flex gap-4 overflow-x-auto scrollbar-hide">
+    {breaking.slice(0, 3).map((item) => {
+
+      return (
+        <BreakingNews
+          key={item.slug}
+          slug={item.slug}
+          title={getCleanTitle(item.title)}
+        />
+      );
+    })}
+  </div>
+)}
+
       <div></div>
       <main className="w-full">
         <div className="h-8 md:h-12 lg:h-20 bg-transparent"></div>
@@ -266,67 +268,88 @@ export default async function HomePage() {
           <div>
             {/* Featured + Latest */}
             {featuredPost && (
-              <section className="w-full">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 md:gap-12 lg:gap-14 w-full max-w-[1920px] mx-auto px-mobile-safe">
-                  <div className="lg:col-span-2 group cursor-pointer w-full">
+            <section className="w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 md:gap-12 lg:gap-14 w-full max-w-[1920px] mx-auto px-mobile-safe">
+              <div className="lg:col-span-2 group cursor-pointer w-full">
+                <a href={getPostUrl(featuredPost)} className="block w-full h-full">
+                  <div className="relative overflow-hidden rounded-xl md:rounded-2xl bg-white shadow-lg md:shadow-2xl hover:shadow-xl md:hover:shadow-3xl transition-all duration-500 w-full h-full min-h-[450px] md:min-h-[550px] lg:min-h-[650px] border-2 border-gray-300 p-6 md:p-7 lg:p-8">
+                    {(() => {
+                      const contentImages = featuredPost.images || [];
+                      const featuredImageUrl = featuredPost.featuredImage || undefined;
+        
+                      const cardThumbnail = featuredImageUrl ?? contentImages[0] ?? undefined;
+        
+                      const postContentImages = featuredImageUrl
+                        ? contentImages 
+                        : contentImages.slice(1); 
+                      if (postContentImages.length > 0) {
+                        return (
+                          <div className="absolute inset-0 w-full h-full">
+                            <NewsImage
+                              post={featuredPost}
+                              images={postContentImages}
+                              className="w-full h-full object-cover"
+                              fallbackGradient="bg-gradient-to-br from-gray-200 to-gray-300"
+                              isFeatured={true}
+                            />
+                          </div>
+                        );
+                      }
+        
+                      return null;
+                    })()}
+        
+                    <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 lg:p-12 z-10 bg-linear-to-t from-nepal-black/90 via-nepal-black/50 to-transparent">
+                      <span className="bg-nepal-orange text-white px-5 py-2 md:px-7 md:py-3 rounded-lg text-sm md:text-base font-bold uppercase tracking-wide inline-block mb-5 md:mb-7 shadow-lg">
+                        Featured Story
+                      </span>
+                      <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-bold text-white mb-5 md:mb-7 lg:mb-9 leading-tight">
+                        {getCleanTitle(featuredPost.title)}
+                      </h2>
+                      <p className="text-gray-200 text-base md:text-lg lg:text-xl xl:text-2xl leading-relaxed mb-5 md:mb-7 lg:mb-9 line-clamp-3 md:line-clamp-4">
+                        {getCleanContent(featuredPost.content, 200)}
+                      </p>
+                    </div>
+                  </div>
+                </a>
+              </div>
+        
+              {/* Secondary posts on right */}
+              <div className="flex flex-col gap-2 space-y-10 md:space-y-12 w-full">
+                {secondaryPosts.map((post) => {
+                  const contentImages = extractImagesFromContent(post.content);
+                  const featuredImageUrl = post.featuredImage;
+                  const thumbnailImage = featuredImageUrl ?? contentImages[0] ?? undefined;
+        
+                  return (
                     <a
-                      href={getPostUrl(featuredPost)}
-                      className="block w-full h-full"
+                      key={post.id}
+                      href={getPostUrl(post)}
+                      className="group cursor-pointer bg-transparent rounded-xl md:rounded-2xl shadow-sm md:shadow-md hover:shadow-xl md:hover:shadow-2xl transition-all duration-100 overflow-hidden w-full block px-2 md:px-3 lg:px-4 py-2 lg:py-4"
                     >
-                      <div className="relative overflow-hidden rounded-xl md:rounded-2xl bg-white shadow-lg md:shadow-2xl hover:shadow-xl md:hover:shadow-3xl transition-all duration-500 w-full h-full min-h-[450px] md:min-h-[550px] lg:min-h-[650px] border-2 border-gray-300 p-6 md:p-7 lg:p-8">
-                        <div className="absolute inset-0 w-full h-full">
+                      <div className="flex flex-col h-full">
+                        <div className="shrink-0 w-full h-40 md:h-44 lg:h-52 bg-gray-100 overflow-hidden">
                           <NewsImage
-                            post={featuredPost}
-                            images={featuredPost.images}
-                            className="w-full h-full object-cover"
+                            post={post}
+                            images={thumbnailImage ? [thumbnailImage] : []}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-100"
                             fallbackGradient="bg-gradient-to-br from-gray-200 to-gray-300"
-                            isFeatured={true}
                           />
                         </div>
-                        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 lg:p-12 z-10 bg-linear-to-t from-nepal-black/90 via-nepal-black/50 to-transparent">
-                          <span className="bg-nepal-orange text-white px-5 py-2 md:px-7 md:py-3 rounded-lg text-sm md:text-base font-bold uppercase tracking-wide inline-block mb-5 md:mb-7 shadow-lg">
-                            Featured Story
-                          </span>
-                          <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-bold text-white mb-5 md:mb-7 lg:mb-9 leading-tight">
-                            {getCleanTitle(featuredPost.title)}
-                          </h2>
-                          <p className="text-gray-200 text-base md:text-lg lg:text-xl xl:text-2xl leading-relaxed mb-5 md:mb-7 lg:mb-9 line-clamp-3 md:line-clamp-4">
-                            {getCleanContent(featuredPost.content, 200)}
-                          </p>
+                        <div className="flex-1 min-w-0 py-4 px-2 flex flex-col">
+                          <div className="space-y-3 md:space-y-4">
+                            <h3 className="font-bold text-lg md:text-xl leading-tight transition-colors duration-300 line-clamp-2 md:line-clamp-3 group-hover:bg-linear-to-r group-hover:from-[#CC0001] group-hover:to-[#004AAD] group-hover:text-transparent group-hover:bg-clip-text">
+                              {getCleanTitle(post.title)}
+                            </h3>
+                          </div>
                         </div>
                       </div>
                     </a>
-                  </div>
-
-                  <div className="flex flex-col gap-2 space-y-10 md:space-y-12 w-full">
-                    {secondaryPosts.map((post) => (
-                      <a
-                        key={post.id}
-                        href={getPostUrl(post)}
-                        className="group cursor-pointer bg-transparent rounded-xl md:rounded-2xl shadow-sm md:shadow-md hover:shadow-xl md:hover:shadow-2xl transition-all duration-100   overflow-hidden w-full block px-2 md:px-3 lg:px-4 py-2 lg:py-4"
-                      >
-                        <div className="flex flex-col h-full">
-                          <div className="shrink-0 w-full h-40 md:h-44 lg:h-52 bg-gray-100 overflow-hidden">
-                            <NewsImage
-                              post={post}
-                              images={post.images}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-100"
-                              fallbackGradient="bg-gradient-to-br from-gray-200 to-gray-300"
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0 py-4 px-2 flex flex-col">
-                            <div className="space-y-3 md:space-y-4">
-                              <h3 className="font-bold text-lg md:text-xl leading-tight transition-colors duration-300 line-clamp-2 md:line-clamp-3 group-hover:bg-linear-to-r group-hover:from-[#CC0001] group-hover:to-[#004AAD] group-hover:text-transparent group-hover:bg-clip-text">
-                                {getCleanTitle(post.title)}
-                              </h3>
-                            </div>
-                          </div>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              </section>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
             )}
           </div>
         ) : (
@@ -345,25 +368,16 @@ export default async function HomePage() {
               <div className="flex flex-col md:flex-wrap md:flex-row 2xl:grid grid-cols-5 justify-start gap-6 md:gap-8 lg:gap-10">
                 {posts.length > 0 ? (
                   posts.map((post) => {
-                    const contentImages = extractImagesFromContent(
-                      post.content
-                    );
-                    const featuredImageUrl =
-                    post.featuredImage;
-
-                    const images =
-                      contentImages.length > 0
-                        ? contentImages
-                        : featuredImageUrl
-                        ? [featuredImageUrl]
-                        : [];
-                    console.log("This is home page all images ", images);
+                   
+              const contentImages = extractImagesFromContent(post.content);
+              const featuredImageUrl = post.featuredImage;
+              const thumbnailImage = featuredImageUrl ?? contentImages[0] ?? undefined;
 
                     return (
                       <Card
                         link={getPostUrl(post)}
                         key={post.id}
-                        images={images || []}
+                        images={thumbnailImage ? [thumbnailImage] : []}
                         title={getCleanTitle(post.title)}
                         content={getCleanContent(post.content, 150)}
                       />
@@ -395,23 +409,14 @@ export default async function HomePage() {
               <div className="relative w-full">
                 <div className="flex overflow-x-auto pb-6 md:pb-8 gap-7 md:gap-9 scrollbar-hide">
                   {trendingPosts.map((post) =>{
-                    const contentImages = extractImagesFromContent(
-                      post.content
-                    );
-                    const featuredImageUrl =
-                    post.featuredImage;
-
-                    const images =
-                      contentImages.length > 0
-                        ? contentImages
-                        : featuredImageUrl
-                        ? [featuredImageUrl]
-                        : [];
+                    const contentImages = extractImagesFromContent(post.content);
+                    const featuredImageUrl = post.featuredImage;
+                    const thumbnailImage = featuredImageUrl ?? contentImages[0] ?? undefined;
                     return (
                       <Card
                       link={getPostUrl(post)}
                       key={post.id}
-                      images={images || []}
+                      images={thumbnailImage ? [thumbnailImage] : []}
                       title={getCleanTitle(post.title)}
                       content={getCleanContent(post.content, 150)}
                     />
@@ -442,18 +447,9 @@ export default async function HomePage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-9 md:gap-11 lg:gap-13 w-full">
                 {latestPosts.map((post) => {
-                  const contentImages = extractImagesFromContent(
-                    post.content
-                  );
-                  const featuredImageUrl =
-                  post.featuredImage;
-
-                  const images =
-                    contentImages.length > 0
-                      ? contentImages
-                      : featuredImageUrl
-                      ? [featuredImageUrl]
-                      : [];
+                                const contentImages = extractImagesFromContent(post.content);
+                                const featuredImageUrl = post.featuredImage;
+                                const thumbnailImage = featuredImageUrl ?? contentImages[0] ?? undefined;
                   return(
 
                   <a
@@ -474,7 +470,7 @@ export default async function HomePage() {
                       <div className="shrink-0 w-18 h-18 md:w-20 md:h-20 lg:w-22 lg:h-22 bg-gray-100 rounded-lg md:rounded-xl overflow-hidden shadow-md md:shadow-lg group-hover:shadow-xl md:group-hover:shadow-xl transition-shadow duration-100">
                         <NewsImage
                           post={post}
-                          images={images}
+                          images={thumbnailImage ? [thumbnailImage] : []}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-100"
                           fallbackGradient="bg-gradient-to-br from-gray-200 to-gray-300"
                         />
