@@ -45,3 +45,4 @@ export interface BannerAd {
   priority?: number;          // optional, for ordering
   active?: boolean;           // enable/disable
 }
+

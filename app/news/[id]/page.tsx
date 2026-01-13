@@ -108,6 +108,42 @@ function extractImagesFromContent(content: string | null): string[] {
   return [...new Set(images)];
 }
 
+function normalizeImageUrl(url: string): string {
+  try {
+    return url
+      .split("/")
+      .pop() // get filename
+      ?.replace(/-\d+x\d+(?=\.)/, "") // remove size suffix
+      .split("?")[0] // remove query params
+      .replace(/^https?:/, "") || "";
+  } catch {
+    return "";
+  }
+}
+
+function removeThumbnailFromContent(content: string | null, thumbnail?: string): string {
+  if (!content || !thumbnail) return content || "";
+
+  const $ = cheerio.load(content);
+  const thumbName = normalizeImageUrl(thumbnail);
+
+  $("img").each((_, img) => {
+    let src = $(img).attr("data-src") || $(img).attr("data-lazy-src") || $(img).attr("src");
+    if (!src) return;
+    const imgName = normalizeImageUrl(src);
+
+    if (imgName && imgName === thumbName) {
+      $(img).remove();
+    }
+  });
+
+  return $.html();
+}
+
+
+
+
+
 export default async function NewsSlugPage({
   params,
 }: {
@@ -118,6 +154,7 @@ export default async function NewsSlugPage({
   // const activeBanners = ads.filter((banner) => banner.active);
 
   const post = await fetchPostBySlug(id);
+  
   if (!post) {
     return (
       <div
@@ -176,19 +213,37 @@ export default async function NewsSlugPage({
   }
 
   console.log("this is realted posts ", relatedPosts)
-
   const contentImages = extractImagesFromContent(post.content);
-  const featuredImageUrl = post.featuredImage?.node?.sourceUrl;
+  const featuredImageUrl = post.featuredImage?.node?.sourceUrl || undefined;
   
-  // Merge featured + content images
-  const images =
-    contentImages.length > 0
-      ? contentImages
-      : featuredImageUrl
-      ? [featuredImageUrl]
-      : [];
+// Determine thumbnail for card
+let cardThumbnail: string | undefined;
+let conditionalFeaturedImage :string | undefined
+if (featuredImageUrl) {
+  cardThumbnail = featuredImageUrl;
+  conditionalFeaturedImage = undefined // card uses featured
+} else if (contentImages.length > 0) {
+  cardThumbnail = contentImages[0]; // card uses first content image
+}
+
+// Determine which image to show in post content (NewsImage)
+let postThumbnail: string[] = [];
+
+// If card uses featured image, don't show it in NewsImage — show remaining content images
+if (featuredImageUrl && cardThumbnail === featuredImageUrl) {
+  postThumbnail = contentImages; // remove the featured image if it exists
+} 
+// If card uses first content image, remove that from content images for NewsImage
+else if (!featuredImageUrl && contentImages.length > 0 && cardThumbnail === contentImages[0]) {
+  postThumbnail = contentImages.slice(1); // skip first content image
+}
+
+// Remove card thumbnail from post content
+const cleanedContent = removeThumbnailFromContent(post.content, cardThumbnail);
+
   
-  console.log("Final images array:", images);
+  
+
 
   const formattedDate = new Date(post.date).toLocaleDateString("en-US", {
     year: "numeric",
@@ -231,7 +286,7 @@ export default async function NewsSlugPage({
       </header>
 
       <div className="bg-white/90 rounded-2xl shadow-md border border-gray-100 p-6 md:p-8 ">
-       {featuredImageUrl && (
+       {conditionalFeaturedImage && (
           <div className=" w-full mb-8 md:mb-12">
             <div className="\ w-full h-64 md:h-96 lg:h-[500px] xl:h-[600px] overflow-hidden">
               <NewsImage
@@ -240,9 +295,9 @@ export default async function NewsSlugPage({
                   title: post.title,
                   featuredImage: featuredImageUrl,
                   content: post.content,
-                  images: images,
+                  images: postThumbnail,
                 }}
-                images={images}
+                images={postThumbnail}
                 className="w-full h-full object-cover"
                 fallbackGradient="bg-gradient-to-br from-gray-200 to-gray-300"
               />
@@ -253,7 +308,7 @@ export default async function NewsSlugPage({
         <div
           className="prose prose-lg max-w-none text-gray-800"
           dangerouslySetInnerHTML={{
-            __html: post.content || "<p>No content available.</p>",
+            __html: cleanedContent|| "<p>No content available.</p>",
           }}
           style={{ lineHeight: "1.8", fontSize: "1.125rem" }}
         />

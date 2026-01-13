@@ -35,13 +35,13 @@ export default async function NewsPage() {
           {posts.length > 0 ? (
             posts.map((post) =>{
 
-              const contentImage =  extractImagesFromContent(post.content)
-              const featuredImageUrl = post.featuredImage
-              const images = contentImage.length>0?contentImage:featuredImageUrl?[featuredImageUrl]:[];
+              const contentImages = extractImagesFromContent(post.content);
+              const featuredImageUrl = post.featuredImage;
+              const thumbnailImage = featuredImageUrl ?? contentImages[0] ?? undefined;
               return(
                 <Card key={post.id}
                   link={getPostUrl(post)}
-                  images={images}
+                  images={thumbnailImage ? [thumbnailImage] : []}
                   title={getCleanTitle(post.title)}
                   content={getCleanContent(post.content, 150)}
                 />

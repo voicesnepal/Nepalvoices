@@ -27,19 +27,14 @@ export default async function SocietyPage() {
         <div className="flex flex-col md:flex-wrap md:flex-row 2xl:grid grid-cols-5 justify-start gap-6 md:gap-8 lg:gap-10">
           {posts.length > 0 ? (
             posts.map((post) => {
-              const contentImage = extractImagesFromContent(post.content);
+              const contentImages = extractImagesFromContent(post.content);
               const featuredImageUrl = post.featuredImage;
-              const images =
-                contentImage.length > 0
-                  ? contentImage
-                  : featuredImageUrl
-                  ? [featuredImageUrl]
-                  : [];
+              const thumbnailImage = featuredImageUrl ?? contentImages[0] ?? undefined;
               return (
                 <Card
                   key={post.id}
                   link={getPostUrl(post)}
-                  images={images}
+                  images={thumbnailImage ? [thumbnailImage] : []}
                   title={getCleanTitle(post.title)}
                   content={getCleanContent(post.content, 150)}
                 />
