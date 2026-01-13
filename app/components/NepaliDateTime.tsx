@@ -2,11 +2,8 @@
 
 import { useEffect, useState } from "react";
 import NepaliDate from "bikram-sambat-js";
-import { CalendarDays } from 'lucide-react';
-import { Clock4 } from 'lucide-react';
-import Clock from "./Clock";
-
-
+// import { CalendarDays, Clock4 } from "lucide-react";
+// import Clock from "./Clock";
 
 // Nepali digits
 const toNepaliDigits = (num: number | string) => {
@@ -79,9 +76,23 @@ export default function NepaliClock() {
   }, []);
 
   return (
-    <div className=" flex justify-center items-center gap-2 pl-9 ">
-      <div className="ml  text-gray-800 flex gap-2 items-center"><CalendarDays size={18}/>{time.weekday},</div>
-      <Clock time={time}/>
+    <div className="flex justify-center items-center  pl-2 md:pl-4 lg:pl-6 text-sm sm:text-sm md:text-base lg:text-base xl:text-md">
+      {/* Date Section */}
+      <div className="flex gap-2 items-center text-gray-800">
+        {/* <CalendarDays size={16} className="sm:w-18 sm:h-18 md:w-20 md:h-20" /> */}
+        <span>{time.weekday},</span>
+      </div>
+
+      {/* Clock Component */}
+      <div className=" text-gray-600 flex flex-row gap-2 md:gap-2 items-center  ">
+        <span>
+      {time.day},{time.month},{time.year} 
+        </span>
+        <span className="flex items-center gap-2  w-[120px] text-gray-600">
+       {time.hours}:{time.minutes}:{time.seconds}
+        </span>
+        {/* <Clock4 size={18}/>  */}
+      </div>
     </div>
   );
 }

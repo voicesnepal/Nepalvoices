@@ -255,7 +255,7 @@ const cleanedContent = removeThumbnailFromContent(post.content, cardThumbnail);
     <div
       className={`${inter.className} min-h-screen text-nepal-black w-full border-2 border-blue-200 gradient-white-to-orange`}
     >
-      <div className="pt-24 lg:pt-18"></div>
+      <div className="pt-18 sm:pt-14 md:pt-4 lg:pt-0"></div>
 
       <main
         className="w-full flex items-center justify-center"

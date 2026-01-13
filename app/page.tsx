@@ -246,7 +246,7 @@ export default async function HomePage() {
       className={`${inter.className} min-h-screen text-nepal-black overflow-x-hidden w-full gradient-white-to-orange`}
     >
 {breaking.length > 0 && (
-  <div className="pt-20 lg:pt-16">
+  <div className="pt-28 md:pt-8 lg:pt-16">
     {breaking.slice(0, 3).map((item) => {
 
       return (
@@ -274,20 +274,15 @@ export default async function HomePage() {
                 <a href={getPostUrl(featuredPost)} className="block w-full h-full">
                   <div className="relative overflow-hidden rounded-xl md:rounded-2xl bg-white shadow-lg md:shadow-2xl hover:shadow-xl md:hover:shadow-3xl transition-all duration-500 w-full h-full min-h-[450px] md:min-h-[550px] lg:min-h-[650px] border-2 border-gray-300 p-6 md:p-7 lg:p-8">
                     {(() => {
-                      const contentImages = featuredPost.images || [];
-                      const featuredImageUrl = featuredPost.featuredImage || undefined;
-        
-                      const cardThumbnail = featuredImageUrl ?? contentImages[0] ?? undefined;
-        
-                      const postContentImages = featuredImageUrl
-                        ? contentImages 
-                        : contentImages.slice(1); 
-                      if (postContentImages.length > 0) {
+  const contentImages = extractImagesFromContent(featuredPost.content); // use similar helper
+  const featuredImageUrl = featuredPost.featuredImage;
+  const thumbnailImage = featuredImageUrl ?? contentImages[0] ?? undefined;
+                      if (thumbnailImage) {
                         return (
                           <div className="absolute inset-0 w-full h-full">
                             <NewsImage
                               post={featuredPost}
-                              images={postContentImages}
+                              images={thumbnailImage ? [thumbnailImage] : []}
                               className="w-full h-full object-cover"
                               fallbackGradient="bg-gradient-to-br from-gray-200 to-gray-300"
                               isFeatured={true}
