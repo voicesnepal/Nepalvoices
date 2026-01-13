@@ -35,7 +35,7 @@ export default function BannerAdsTop({ maxHeight = 200 }: BannerAdsTopProps) {
   const ad = ads[1]; // Take the first banner
 
   return (
-    <div className="w-full bg-gray-100 flex items-center py-2 mt-44 mb-[-160px]">
+    <div className="w-full bg-gray-100 flex items-center py-2 mt-44 -mb-40">
       <Link
         href={ad.link || "#"}
         target="_blank"
