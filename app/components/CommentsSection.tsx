@@ -99,7 +99,7 @@ export default function CommentsSection({
           placeholder="Write your comment…"
           required
           rows={3}
-          className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-nepal-orange"
+          className="w-full rounded-lg border border-gray-300 p-5 text-sm focus:outline-none focus:ring-2 focus:ring-nepal-orange"
           value={content}
           onChange={(e) => setContent(e.target.value)}
         />
